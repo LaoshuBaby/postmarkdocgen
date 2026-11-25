@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>電子押印指示書</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.mjs"></script></head>
+<body>
+<header class="mast"><div><span class="seal" aria-hidden="true">印</span><h1 lang="ja">電子押印指示書</h1></div><span class="badge">本地填表</span></header>
+<main>
+  <section class="controls" aria-label="填写表单">
+    <p class="eyebrow">FORM / 01</p><h2>填写指示书</h2><p class="hint intro">所有项目均可留空。右侧预览保留原件版式。</p>
+    <form id="form" autocomplete="off">
+      <fieldset><legend>01 · 申请人</legend>
+        <label for="name">申请人姓名</label><input id="name" name="name" type="text">
+        <label for="phone">日间联系电话</label><input id="phone" name="phone" type="tel">
+      </fieldset>
+      <fieldset><legend>02 · 日付印</legend>
+        <span class="label" id="stampsLabel">日付印名称 <small>可多选，选中项画圈</small></span>
+        <div id="stampNames" class="options" role="group" aria-labelledby="stampsLabel" lang="ja"></div>
+        <label for="smallName">小型印 <small>括号内名称</small></label><input id="smallName" name="smallName">
+        <label for="otherName">その他 <small>括号内名称</small></label><input id="otherName" name="otherName">
+        <label for="impression">押印种类</label><select id="impression" name="impression" lang="ja"><option value="">— 留空 —</option></select>
+      </fieldset>
+      <fieldset><legend>03 · 押印位置及说明</legend>
+        <label for="instructions">给邮局的说明</label><textarea id="instructions" name="instructions" rows="4" placeholder="可换行，例如：切手の右下に押印してください。"></textarea>
+        <label for="diagramFile">位置示意图 <small>PNG / JPEG，最多 3 MiB</small></label>
+        <input type="file" id="diagramFile" accept="image/png,image/jpeg"><button hidden class="link" type="button" id="removeImage">移除位置图</button>
+      </fieldset>
+      <div class="actions"><button class="primary" type="submit" id="pdf">保存为 PDF</button><button type="button" id="import">导入 JSON</button><input type="file" hidden id="jsonFile" accept=".json,application/json"></div>
+      <p id="status" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+  <section class="viewer" aria-labelledby="previewTitle"><div class="viewerbar"><h2 id="previewTitle">原件预览</h2><span>A4 &nbsp; / &nbsp; 1 页</span></div>
+    <svg id="paper" lang="ja" role="img" aria-label="押印指示書填表预览" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"><image href="/original.svg" width="595.32" height="841.92"/><g id="overlay"></g></svg>
+  </section>
+</main></body></html>

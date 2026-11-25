@@ -1,0 +1,47 @@
+# 電子押印指示書
+
+单页 A4 本地填表。HTML 用原 PDF 转出的矢量底图预览，导出时则把字、圈和位置图叠加到原 PDF 上。所有字段均可省略；完全不填时，输出与原 PDF 逐字节相同。Node.js 20+，生成 PDF 不需要 Word、Python 或浏览器。
+
+## 网页
+
+双击 `start.cmd` 或运行 `npm start`，打开 **http://127.0.0.1:4173/**。填写后点 **保存为 PDF**。也可以点 **导入 JSON**，选择 `example.json` 或自己的 UTF-8 JSON 文件。服务仅监听本机，不保存表单数据。换电脑后在项目目录执行一次 `npm ci` 安装锁定版本的依赖。
+
+## 不开网页直接生成
+
+在项目目录运行（PowerShell）：
+
+```powershell
+node cli.mjs --input example.json --output "示例.pdf"
+node cli.mjs --name "山田 太郎" --stampNames "風景印" --impression "記念押印" --instructions "切手の右下に押印してください。" --output "印刷用.pdf"
+node cli.mjs --output "空表.pdf"
+```
+
+每个字段也都是一个 `--字段名` 参数，可覆盖 `--input` 中的同名字段。多选时重复 `--stampNames`；`--diagram` 既可以是图片 data URL，也可以是本机图片路径，例如 `--diagram "位置図.png"`。输出会覆盖指定的同名文件。
+
+## 字段
+
+| 字段 | 用途 / 可选值 |
+|---|---|
+| `name` / `phone` | 申请人姓名 / 日间联系电话；电话是字符串，可保留开头的 0 |
+| `stampNames` | 数组；在 `風景印`、`小型印`、`普通日付印（和文）`、`その他` 中圈选，可多选 |
+| `smallName` / `otherName` | 分别填入“小型印”和“その他”的括号，与圈选相互独立 |
+| `impression` | `記念押印` 或 `引受消印`，留空则不圈选 |
+| `instructions` | 底部大栏的自由说明；支持换行并自动折行 |
+| `diagram` | `data:image/png;base64,…` 或 `data:image/jpeg;base64,…`，最多 3 MiB，PNG 最多 1600 万像素。图片保持比例，置于说明下方；无说明时独占底栏 |
+
+字段太长、超出原版栏位或遇到内置字体缺字时会提示，不会静默截断或挤出第二页。
+
+## URL 预填 / HTTP 导出
+
+```
+http://127.0.0.1:4173/?name=山田花子&stampNames=小型印&smallName=切手展&impression=記念押印
+http://127.0.0.1:4173/api/pdf?stampNames=風景印&stampNames=小型印
+```
+
+URL 参数须做 URL 编码（尤其 `+`、`&`、换行及 base64）；也可用 `data=` 传 URL 编码的整个 JSON，对应单字段参数优先。网页另支持 `/#字段=值&…` 或 `/#data=…`：若存在片段，则从片段而非查询串预填。含大图时首选 JSON 文件或 POST，避免 URL 长度限制。姓名和电话建议通过表单或 JSON 输入，以免出现在浏览器历史中。
+
+服务开启后，也可在 PowerShell 直接提交所有字段，响应为 PDF 文件：
+
+```powershell
+curl.exe --fail -H "Content-Type: application/json" --data-binary "@example.json" "http://127.0.0.1:4173/api/pdf" -o "结果.pdf"
+```

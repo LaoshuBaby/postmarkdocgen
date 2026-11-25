@@ -1,0 +1,10 @@
+{
+  "name": "oshiin-shijisho",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "按原件填写及导出押印指示書",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs", "pdf": "node cli.mjs", "test": "node --test test/*.test.mjs" },
+  "dependencies": { "@pdf-lib/fontkit": "1.1.1", "pdf-lib": "1.17.1" }
+}
