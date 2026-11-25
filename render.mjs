@@ -39,7 +39,7 @@ function wrap(value, size, maxWidth) {
 function imageData(url) {
   const comma = url.indexOf(','), png = url.startsWith('data:image/png;');
   const buf = Buffer.from(url.slice(comma + 1), 'base64');
-  if (!buf.length || buf.length > diagramLimit) throw Error('位置图不能超过 3 MiB。');
+  if (!buf.length || buf.length > diagramLimit) throw Error('每张图片不能超过 3 MiB。');
   if (png) {
     if (buf.length < 33 || buf.readBigUInt64BE() !== 0x89504e470d0a1a0an || buf.toString('ascii', 12, 16) !== 'IHDR') throw Error('PNG 文件损坏或格式不符。');
     const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
@@ -81,7 +81,23 @@ export function layout(input) {
     }
     nextY += 4;
   }
-  if (f.diagram) { imageData(f.diagram); ops.push({type:'image', x:65.5,y:nextY,w:464,h:759-nextY}); }
+  if (f.diagram) { imageData(f.diagram); ops.push({type:'image',source:'diagram',x:65.5,y:nextY,w:464,h:759-nextY}); }
+  if (f.stampSizeCm) {
+    const cm = 72 / 2.54, side = f.stampSizeCm * cm, tableTop = 124.58;
+    const x = 56.64, y = Math.max(0.5 * cm, (tableTop - side) / 2);
+    const dy = Math.max(0, y + side + 4 - tableTop);
+    if (dy) {
+      for (const o of ops) { if (o.type === 'ellipse') o.cy += dy; else o.y += dy; }
+      ops.unshift({type:'templateOffset',dy});
+    }
+    // Stroke is centred on the path; inset half a stroke so the outside edge is exact.
+    const stroke = 0.6;
+    ops.push({type:'rect',x:x+stroke/2,y:y+stroke/2,w:side-stroke,h:side-stroke,stroke});
+    if (f.stampImage) {
+      imageData(f.stampImage);
+      ops.push({type:'image',source:'stampImage',x:x+2,y:y+2,w:side-4,h:side-4});
+    }
+  }
   return ops;
 }
 
@@ -93,13 +109,15 @@ export async function renderPdf(input) {
   doc.registerFontkit(fontkit);
   const font = ops.some(o=>o.type==='text') ? await doc.embedFont(fontBytes, {subset:true, features:{liga:false, kern:false}}) : null;
   for (const o of ops) {
+    if (o.type === 'templateOffset') { page.translateContent(0,-o.dy); page.resetPosition(); }
+    if (o.type === 'rect') page.drawRectangle({x:o.x,y:H-o.y-o.h,width:o.w,height:o.h,borderColor:black,borderWidth:o.stroke});
     if (o.type === 'text') page.drawText(o.text, {x:o.x,y:H-o.y,size:o.size,font,color:black});
     if (o.type === 'ellipse') page.drawEllipse({x:o.cx,y:H-o.cy,xScale:o.rx,yScale:o.ry,borderColor:black,borderWidth:0.85});
     if (o.type === 'image') {
-      const {buf,png} = imageData(f.diagram);
+      const {buf,png} = imageData(f[o.source]);
       let img;
       try { img = png ? await doc.embedPng(buf) : await doc.embedJpg(Uint8Array.from(buf)); }
-      catch { throw Error('位置图解析失败，请重新保存为 PNG 或 JPEG。'); }
+      catch { throw Error('图片解析失败，请重新保存为 PNG 或 JPEG。'); }
       const {width,height} = img.scaleToFit(o.w,o.h);
       page.drawImage(img,{x:o.x+(o.w-width)/2,y:H-o.y-(o.h+height)/2,width,height});
     }

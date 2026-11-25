@@ -1,8 +1,8 @@
 export const stamps = ['風景印', '小型印', '普通日付印（和文）', 'その他'];
 export const kinds = ['記念押印', '引受消印'];
-export const keys = ['name', 'phone', 'stampNames', 'smallName', 'otherName', 'impression', 'instructions', 'diagram'];
+export const keys = ['name', 'phone', 'stampNames', 'smallName', 'otherName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm'];
 export const diagramLimit = 3 * 1024 * 1024;
-export const bodyLimit = 4 * 1024 * 1024 + 64 * 1024;
+export const bodyLimit = 8 * 1024 * 1024 + 64 * 1024;
 
 export function normalize(source = {}) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) throw Error('表单数据必须是 JSON 对象。');
@@ -16,10 +16,15 @@ export function normalize(source = {}) {
       form[key] = stamps.filter(x => v.includes(x));
       continue;
     }
+    if (key === 'stampSizeCm') {
+      if (v === '') { form[key] = form.stampImage ? 3 : ''; continue; }
+      if (!['number','string'].includes(typeof v) || !Number.isFinite(Number(v)) || Number(v)<2 || Number(v)>4.5) throw Error('戳样框边长必须在 2 至 4.5 cm 之间。');
+      form[key] = Number(v); continue;
+    }
     if (typeof v !== 'string') throw Error(`${key} 必须是字符串。`);
-    if (key === 'diagram') {
-      if (v.length > Math.ceil(diagramLimit / 3) * 4 + 32) throw Error('位置图不能超过 3 MiB。');
-      if (v && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) throw Error('diagram 需要 PNG 或 JPEG 的 base64 data URL。');
+    if (key === 'diagram' || key === 'stampImage') {
+      if (v.length > Math.ceil(diagramLimit / 3) * 4 + 32) throw Error('每张图片不能超过 3 MiB。');
+      if (v && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) throw Error(`${key} 需要 PNG 或 JPEG 的 base64 data URL。`);
     } else {
       v = v.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').normalize('NFC');
       if (key !== 'instructions' && v.includes('\n')) throw Error(`${key} 只能填一行。`);

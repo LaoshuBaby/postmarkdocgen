@@ -6,6 +6,18 @@
   <section class="controls" aria-label="填写表单">
     <p class="eyebrow">FORM / 01</p><h2>填写指示书</h2><p class="hint intro">所有项目均可留空。右侧预览保留原件版式。</p>
     <form id="form" autocomplete="off">
+      <fieldset><legend>左上角戳样</legend>
+        <label><input id="stampEnabled" type="checkbox"> 添加戳样识别框</label>
+        <div id="stampTools" hidden>
+          <label for="stampSizeCm">正方形边长（cm） <small>2–4.5</small></label>
+          <input id="stampSizeCm" type="number" min="2" max="4.5" step="any" value="3" required disabled>
+          <label for="stampFile">戳样图片 <small>等比居中，四周留白</small></label>
+          <input id="stampFile" type="file" accept="image/png,image/jpeg,image/webp">
+          <div class="actions"><button type="button" id="pasteStamp">从剪贴板粘贴</button><button type="button" id="removeStamp" hidden>移除图片</button></div>
+        </div>
+        <small>复制图片后，可直接按 Ctrl+V（Mac：⌘V）。</small>
+        <div id="stampMessage" role="status" aria-live="polite"></div>
+      </fieldset>
       <fieldset><legend>01 · 申请人</legend>
         <label for="name">申请人姓名</label><input id="name" name="name" type="text">
         <label for="phone">日间联系电话</label><input id="phone" name="phone" type="tel">
@@ -27,6 +39,6 @@
     </form>
   </section>
   <section class="viewer" aria-labelledby="previewTitle"><div class="viewerbar"><h2 id="previewTitle">原件预览</h2><span>A4 &nbsp; / &nbsp; 1 页</span></div>
-    <svg id="paper" lang="ja" role="img" aria-label="押印指示書填表预览" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"><image href="/original.svg" width="595.32" height="841.92"/><g id="overlay"></g></svg>
+    <svg id="paper" lang="ja" role="img" aria-label="押印指示書填表预览" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"><image id="template" href="/original.svg" width="595.32" height="841.92"/><g id="overlay"></g></svg>
   </section>
 </main></body></html>

@@ -6,6 +6,8 @@
 
 Windows 双击 `run.bat` 会打开填表网页；如果服务已在运行，会直接复用。首次启动时请保留服务窗口。macOS / Linux 在项目目录执行 `./run.sh`，然后打开 **http://127.0.0.1:4173/**。填写后点 **保存为 PDF**。也可以点 **导入 JSON**，选择 `example.json` 或自己的 UTF-8 JSON 文件。服务仅监听本机，不保存表单数据。换电脑后在项目目录执行一次 `npm ci` 安装锁定版本的依赖。
 
+需要区分多张指示书时，复制戳图，在网页按 **Ctrl+V**（Mac：**⌘V**），左上角会出现戳样识别框。也可勾选「添加戳样识别框」后选图，或只留空框。边长可设 **2–4.5 cm**（默认 3 cm）；图片等比居中、不裁切。大框放不下时，原表整体略向下移，仍为单页 A4。按实际尺寸打印请选择 **100% / 实际大小**。
+
 ## 不开网页直接生成
 
 在项目目录运行（PowerShell）：
@@ -14,6 +16,7 @@ Windows 双击 `run.bat` 会打开填表网页；如果服务已在运行，会�
 node cli.mjs --input example.json --output "示例.pdf"
 node cli.mjs --name "山田 太郎" --stampNames "風景印" --impression "記念押印" --instructions "切手の右下に押印してください。" --output "印刷用.pdf"
 node cli.mjs --output "空表.pdf"
+node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf"
 ```
 
 每个字段也都是一个 `--字段名` 参数，可覆盖 `--input` 中的同名字段。多选时重复 `--stampNames`；`--diagram` 既可以是图片 data URL，也可以是本机图片路径，例如 `--diagram "位置図.png"`。输出会覆盖指定的同名文件。
@@ -28,6 +31,8 @@ node cli.mjs --output "空表.pdf"
 | `impression` | `記念押印` 或 `引受消印`，留空则不圈选 |
 | `instructions` | 底部大栏的自由说明；支持换行并自动折行 |
 | `diagram` | `data:image/png;base64,…` 或 `data:image/jpeg;base64,…`，最多 3 MiB，PNG 最多 1600 万像素。图片保持比例，置于说明下方；无说明时独占底栏 |
+| `stampImage` | 左上角戳样，与底部位置图独立；同 `diagram` 的 data URL 格式与限制，CLI 也接受图片文件路径 |
+| `stampSizeCm` | 正方形外框的边长，2 至 4.5 cm。只传边长生成空框，只传图默认 3 cm，两项都不传则不显示 |
 
 字段太长、超出原版栏位或遇到内置字体缺字时会提示，不会静默截断或挤出第二页。
 

@@ -16,6 +16,7 @@ test('blank download is the actual source; prefill and JSON produce identical on
   const sample = JSON.parse(await asset('../example.json'));
   sample.stampNames = ['小型印','その他']; sample.otherName='臨時印';
   sample.diagram='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
+  sample.stampImage=sample.diagram; sample.stampSizeCm=4.5;
   const query = new URLSearchParams();
   for (const [k,v] of Object.entries(sample)) for (const item of [].concat(v)) query.append(k,item);
   const json = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sample)});
