@@ -1,4 +1,5 @@
 import http from 'node:http';
+import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { layout, renderPdf } from './render.mjs';
@@ -48,6 +49,28 @@ export function createServer() {
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const port = Number(process.env.PORT || 4173), app = createServer();
-  app.on('error', e => { console.error(e.code === 'EADDRINUSE' ? `端口 ${port} 已被占用；若已启动，请打开 http://127.0.0.1:${port}/` : e.message); process.exitCode=1; });
-  app.listen(port,'127.0.0.1',()=>console.log(`電子押印指示書 · http://127.0.0.1:${app.address().port}/   (Ctrl+C 停止)`));
+  const open = process.platform === 'win32' && process.argv.includes('--open');
+  const urlFor = p => `http://127.0.0.1:${p}/`;
+  function openBrowser(url) {
+    execFile('rundll32.exe',['url.dll,FileProtocolHandler',url],{windowsHide:true},err=>{
+      if (err) { console.error(`未能打开默认浏览器，请手动打开 ${url}`); process.exitCode=1; }
+    });
+  }
+  app.on('error', async e => {
+    if (e.code === 'EADDRINUSE' && open) {
+      const url=urlFor(port);
+      try {
+        const r=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(2000)});
+        if (r.ok && await r.text() === await readFile(new URL('./public/index.html',import.meta.url),'utf8')) {
+          console.log(`填表服务已在运行，正在打开 ${url}`); openBrowser(url); return;
+        }
+      } catch { /* A busy port is not necessarily this application. */ }
+    }
+    console.error(e.code === 'EADDRINUSE' ? `端口 ${port} 已被占用，无法启动填表服务。` : e.message); process.exitCode=1;
+  });
+  app.listen(port,'127.0.0.1',()=>{
+    const url=urlFor(app.address().port);
+    console.log(`電子押印指示書 · ${url}   (Ctrl+C 停止)`);
+    if (open) openBrowser(url);
+  });
 }
