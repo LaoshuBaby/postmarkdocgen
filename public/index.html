@@ -39,7 +39,7 @@
       </fieldset>
       <fieldset><legend data-t="placement">03 · 押印位置・指示</legend>
         <label><input id="showExample" type="checkbox" checked> <span data-t="showExample">記入例を表示</span></label>
-        <label for="examplePosition" data-t="examplePosition">記入例の押印位置</label><select name="examplePosition" id="examplePosition"><option value="corner" data-t="corner">右下の角</option><option value="right" data-t="right">真横（右側）</option><option value="below" data-t="below">真下</option></select>
+        <label for="examplePosition" data-t="examplePosition">記入例の押印位置</label><select name="examplePosition" id="examplePosition"><option value="corner" data-t="corner">右下の角</option><option value="bottom-left" data-t="bottomLeft">左下の角</option><option value="right" data-t="right">真横（右側）</option><option value="below" data-t="below">真下</option></select>
         <label for="instructions" data-t="instructions">郵便局への指示</label><textarea id="instructions" name="instructions" rows="4" placeholder="例：切手の右下に押印してください。改行できます。"></textarea>
         <span class="label"><span data-t="diagram">押印位置の図</span> <small data-t="diagramHint">PNG / JPEG、3 MiB まで</small></span>
         <button type="button" id="chooseDiagram" data-t="choose">画像を選択</button><input type="file" hidden id="diagramFile" accept="image/png,image/jpeg"><button hidden class="link" type="button" id="removeImage" data-t="removeDiagram">位置図を取り除く</button>

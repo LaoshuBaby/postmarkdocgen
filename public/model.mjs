@@ -41,7 +41,7 @@ export function normalize(source = {}) {
       form[key]=v!==false && v!=='false'; continue;
     }
     if(key==='examplePosition') {
-      if(!['','corner','right','below'].includes(v)) throw issue('enum',key,'corner / right / below');
+      if(!['','corner','bottom-left','right','below'].includes(v)) throw issue('enum',key,'corner / bottom-left / right / below');
       form[key]=v || 'corner'; continue;
     }
     if (key === 'stampNames') {

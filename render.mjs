@@ -109,13 +109,14 @@ function flexibleNames(f, ops, size=10.5) {
     if (f.showExample) {
       slice(0,463,2,exampleTop+grow,470.95-exampleTop); // grey band and its vertical rules
       slice(0,470.95,0.48,470.95+grow);
-      const below=f.examplePosition==='below', cx=below?217.6:243.0, cy=below?408.4:381.5;
+      const [cx,cy,position]=({right:[243.0,381.5,'真横（右側）'],below:[217.6,408.4,'真下'],'bottom-left':[200.45,408.4,'左下']})[f.examplePosition];
       const caption=(s,x,y,size)=>ops.push({type:'text',text:s,x,y:y+grow,size,w:width(s)*size});
       caption('（記入例）',62.42,336.29,11.04);
       ops.push({type:'exampleCard',x:170.4,y:341.65+grow,w:94.65,h:112.65});
       ops.push({type:'ellipse',cx,cy:cy+grow,rx:17.25,ry:17.62});
-      ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 Q20 -30 ${294-cx} ${375-cy}`});
-      caption(`切手の${below?'真下':'真横（右側）'}に風景印を`,298.97,378.65,10.56);
+      const curve=f.examplePosition==='bottom-left'?'C32 20 66 7':'Q20 -30';
+      ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 ${curve} ${294-cx} ${375-cy}`});
+      caption(`切手の${position}に風景印を`,298.97,378.65,10.56);
       caption('記念押印してください。',298.97,394.49,10.56);
     }
   }
