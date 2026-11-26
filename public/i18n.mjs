@@ -2,7 +2,7 @@
 // are independent of the language used to describe them.
 export const locales = ['ja','zh','en'];
 const strings = {
-  title:['電子押印指示書','电子盖戳指示书','Postmark Instruction Form'],
+  title:['電子押印指示書','电子求戳指示书','Postmark Instruction Form'],
   language:['言語','语言','Language'], form:['指示書の記入','填写指示书','Fill in the form'],
   intro:['すべて任意です。プレビューで実際の配置を確認できます。','所有项目均可留空，可在预览中查看实际版式。','All fields are optional. The preview shows where each entry will appear.'],
   sample:['左上の印影見本','左上角戳样','Postmark sample (top left)'], enable:['印影見本の枠を追加','添加戳样识别框','Add a sample frame'],
@@ -22,7 +22,7 @@ const strings = {
   placeholder:['例：切手の右下に押印してください。改行できます。','例如：请在邮票右下角盖戳。可换行。','Example: Please stamp the bottom-right corner of the postage stamp. Line breaks are allowed.'],
   diagram:['押印位置の図','位置示意图','Placement diagram'], diagramHint:['PNG / JPEG、3 MiB まで','PNG / JPEG，最多 3 MiB','PNG / JPEG, up to 3 MiB'],
   removeDiagram:['位置図を取り除く','移除位置图','Remove diagram'], save:['PDF を保存','保存为 PDF','Save PDF'], import:['JSON を読み込む','导入 JSON','Import JSON'],
-  preview:['原本プレビュー','原件预览','Document preview'], page:['A4 / 1 ページ','A4 / 1 页','A4 / 1 page'], previewAria:['記入済み押印指示書のプレビュー','盖戳指示书填写预览','Preview of the completed postmark instruction form'],
+  preview:['原本プレビュー','原件预览','Document preview'], page:['A4 / 1 ページ','A4 / 1 页','A4 / 1 page'], previewAria:['記入済み押印指示書のプレビュー','电子求戳指示书填写预览','Preview of the completed postmark instruction form'],
   reading:['印影を読み込み中…','正在读取戳样…','Loading postmark image…'], added:['印影を追加しました。','已添加戳样。','Postmark image added.'],
   wait:['印影の読み込みが終わってから保存してください。','请等戳样读取完毕后再保存。','Wait for the postmark image to finish loading before saving.'],
   saving:['PDF を作成中…','正在生成 PDF…','Creating PDF…'], saved:['PDF のダウンロードを開始しました。','已开始下载 PDF。','PDF download started.'],
