@@ -2,7 +2,7 @@ import {issue} from './i18n.mjs';
 export const officeStamps = ['風景印','普通日付印（和文）','普通日付印（欧文）'];
 export const stamps = [...officeStamps,'小型印','その他'];
 export const kinds = ['記念押印', '引受消印'];
-export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'smallName', 'otherName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm'];
+export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'smallName', 'otherName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition'];
 export const diagramLimit = 3 * 1024 * 1024;
 export const bodyLimit = 8 * 1024 * 1024 + 64 * 1024;
 
@@ -12,6 +12,14 @@ export function normalize(source = {}) {
   const form = {};
   for (const key of keys) {
     let v = source[key] ?? '';
+    if(key==='showExample') {
+      if (![true,false,'','true','false'].includes(v)) throw issue('enum',key,'true / false');
+      form[key]=v!==false && v!=='false'; continue;
+    }
+    if(key==='examplePosition') {
+      if(!['','corner','right','below'].includes(v)) throw issue('enum',key,'corner / right / below');
+      form[key]=v || 'corner'; continue;
+    }
     if (key === 'stampNames') {
       v = Array.isArray(v) ? v : [v];
       if (v.some(x => x !== '' && !stamps.includes(x))) throw issue('enum',key,stamps.join(' / '));

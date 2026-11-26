@@ -13,6 +13,7 @@ const files = new Map([
   ['/i18n.mjs',['public/i18n.mjs','text/javascript; charset=utf-8']],
   ['/style.css',['public/style.css','text/css; charset=utf-8']],
   ['/original.svg',['assets/original.svg','image/svg+xml']],
+  ['/example-card.jpg',['assets/example-card.jpg','image/jpeg']],
   ['/form-jp.ttf',['assets/form-jp.ttf','font/ttf']]
 ]);
 export function createServer() {

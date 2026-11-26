@@ -32,6 +32,7 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 | `smallName` / `otherName` | 勾选对应日戳才输出其名称，未填名称则不加括号。长戳名会使用整格宽度自动折行，行高和下方内容随之调整 |
 | `postOffice` | 风景戳、和文普通日戳、欧文普通日戳共用的邮局备注。填写局名或带「郵便局」的全称均可；留空不加局名括号 |
 | `impression` | `記念押印` 或 `引受消印`，留空则不圈选 |
+| `showExample` / `examplePosition` | 第 03 节的填写示例。默认开启、右下角（`corner`）；可选正右方（`right`）或正下方（`below`）。`showExample: false` 隐藏整栏并腾出书写空间 |
 | `instructions` | 底部大栏的自由说明；支持换行并自动折行 |
 | `diagram` | `data:image/png;base64,…` 或 `data:image/jpeg;base64,…`，最多 3 MiB，PNG 最多 1600 万像素。图片保持比例，置于说明下方；无说明时独占底栏 |
 | `stampImage` | 左上角戳样，与底部位置图独立；同 `diagram` 的 data URL 格式与限制，CLI 也接受图片文件路径 |

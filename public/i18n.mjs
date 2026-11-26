@@ -19,6 +19,8 @@ const strings = {
   parentheses:['括弧内の名称','括号内名称','Name in parentheses'], impression:['押印の種類','盖戳方式','Purpose'], blank:['— 空欄 —','— 留空 —','— Leave blank —'],
   '記念押印':['記念押印','纪念盖戳','Commemorative postmark'], '引受消印':['引受消印','收寄销戳','Cancellation for mailing'],
   clearKind:['選択を解除','清除选择','Clear selection'],
+  showExample:['記入例を表示','显示填写示例','Show example'], examplePosition:['記入例の押印位置','示例盖戳位置','Postmark position in example'],
+  corner:['右下の角','右下角','Bottom-right corner'],right:['真横（右側）','正右方','Directly to the right'],below:['真下','正下方','Directly below'],
   placement:['03 · 押印位置・指示','03 · 盖戳位置及说明','03 · Placement and instructions'], instructions:['郵便局への指示','给邮局的说明','Instructions for the post office'],
   placeholder:['例：切手の右下に押印してください。改行できます。','例如：请在邮票右下角盖戳。可换行。','Example: Please stamp the bottom-right corner of the postage stamp. Line breaks are allowed.'],
   diagram:['押印位置の図','位置示意图','Placement diagram'], diagramHint:['PNG / JPEG、3 MiB まで','PNG / JPEG，最多 3 MiB','PNG / JPEG, up to 3 MiB'],

@@ -43,6 +43,7 @@ for (const value of kinds) {
   label.append(box,caption); $('#impressionGroup').append(label);
 }
 $('#impressionGroup').oninput=()=>{ $('#clearKind').hidden=false; };
+$('#showExample').oninput=()=>{ $('#examplePosition').disabled=!$('#showExample').checked; };
 $('#clearKind').onclick=()=>{ for(const b of fields.impression) b.checked=false; $('#clearKind').hidden=true; fields.impression[0].focus(); refresh(); };
 applyLanguage();
 const status=(notice,error=false)=>announce('#status',notice,error);
@@ -55,6 +56,7 @@ function setForm(data) {
     else if (key==='stampSizeCm') { enabled.checked=!!v.stampSizeCm; size.value=v.stampSizeCm || 3; stampControls(); }
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
     else if (key==='impression') { for(const b of fields.impression) b.checked=b.value===v[key]; $('#clearKind').hidden=!v[key]; }
+    else if (key==='showExample') { $('#showExample').checked=v[key]; $('#examplePosition').disabled=!v[key]; }
     else fields[key].value=v[key];
   }
   updateNameFields();
@@ -68,7 +70,7 @@ window.addEventListener('resize',fitNameInputs);
 function values() {
   const data=new FormData($('#form'));
   if (enabled.checked && !size.validity.valid) throw issue('sizeRange');
-  return normalize({...Object.fromEntries(data),stampNames:data.getAll('stampNames'),diagram,
+  return normalize({...Object.fromEntries(data),stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:$('#examplePosition').value,
     stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? size.value : ''});
 }
 async function post(path,form) {
@@ -94,12 +96,14 @@ function paint(ops, form) {
       art.setAttribute('href','/original.svg'); art.setAttribute('width',595.32); art.setAttribute('height',841.92);
       band.append(art); frag.append(band); continue;
     }
-    const el=document.createElementNS(ns,o.type);
+    const el=document.createElementNS(ns,o.type==='exampleCard'?'image':o.type);
     let attrs;
     if (o.type==='text') { el.textContent=o.text; attrs={x:o.x,y:o.y,'font-size':o.size,textLength:o.w,lengthAdjust:'spacingAndGlyphs'}; }
     if (o.type==='ellipse') attrs={cx:o.cx,cy:o.cy,rx:o.rx,ry:o.ry,fill:'none',stroke:'black','stroke-width':0.85};
     if (o.type==='rect') attrs={x:o.x,y:o.y,width:o.w,height:o.h,fill:'none',stroke:'black','stroke-width':o.stroke};
     if (o.type==='image') attrs={href:form[o.source],x:o.x,y:o.y,width:o.w,height:o.h,preserveAspectRatio:'xMidYMid meet'};
+    if (o.type==='exampleCard') attrs={href:'/example-card.jpg',x:o.x,y:o.y,width:o.w,height:o.h};
+    if (o.type==='path') attrs={d:o.d,transform:`translate(${o.x} ${o.y})`,stroke:'black','stroke-width':0.75,fill:'none'};
     for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
     frag.append(el);
   }

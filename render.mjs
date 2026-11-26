@@ -8,6 +8,7 @@ const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url))
 // Each source page retains text from only one band (none/header/label/body),
 // so clipped-out text is not duplicated in selections or screen readers.
 const reflowBands = asset('reflow-bands.pdf');
+const exampleCard = asset('example-card.jpg');
 const fontBytes = asset('form-jp.ttf');
 const face = fontkit.create(fontBytes);
 const widths = new Map();
@@ -96,15 +97,32 @@ function flexibleNames(f, ops, size=10.5) {
   slice(1,0,top,0);                                      // unchanged header and applicant fields
   slice(0,top+1,2,top,h);                                // extend the empty cell colours and ruled edges
   slice(2,195,27,195+grow/2,27,62,138);                  // centre the original left-hand label
-  slice(3,oldEnd,471.43-oldEnd,oldEnd+grow);              // purpose, directions and illustrated example
-  slice(0,471.43,767.976-471.43,471.43+grow,767.976-471.43-lost);
+  const exampleTop=324.41, exampleEnd=471.43, reclaimed=f.showExample?0:exampleEnd-exampleTop;
+  if (f.showExample && f.examplePosition==='corner') {
+    slice(3,oldEnd,exampleEnd-oldEnd,oldEnd+grow); // the original printed example
+  } else {
+    slice(4,oldEnd,exampleTop-oldEnd,oldEnd+grow); // no hidden example text or image in the PDF
+    if (f.showExample) {
+      slice(0,463,2,exampleTop+grow,470.95-exampleTop); // grey band and its vertical rules
+      slice(0,470.95,0.48,470.95+grow);
+      const below=f.examplePosition==='below', cx=below?217.6:243.0, cy=below?408.4:381.5;
+      const caption=(s,x,y,size)=>ops.push({type:'text',text:s,x,y:y+grow,size,w:width(s)*size});
+      caption('（記入例）',62.42,336.29,11.04);
+      ops.push({type:'exampleCard',x:170.4,y:341.65+grow,w:94.65,h:112.65});
+      ops.push({type:'ellipse',cx,cy:cy+grow,rx:17.25,ry:17.62});
+      ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 Q20 -30 ${294-cx} ${375-cy}`});
+      caption(`切手の${below?'真下':'真横（右側）'}に風景印を`,298.97,378.65,10.56);
+      caption('記念押印してください。',298.97,394.49,10.56);
+    }
+  }
+  slice(0,471.43,767.976-471.43,471.43+grow-reclaimed,767.976-471.43-lost+reclaimed);
   slice(0,767.976,1,767.976+grow-lost);                   // keep bottom rule thickness
   for(const {s,x,line,w,mark} of entries) {
     const y=firstY+line*leading;
     ops.push({type:'text',text:s,x,y,size,w});
     if(mark) ops.push({type:'ellipse',cx:x+w/2,cy:y-size*0.34,rx:w/2+2,ry:size*0.7});
   }
-  return {grow,lost};
+  return {grow,lost,reclaimed};
 }
 
 export function layout(input) {
@@ -116,15 +134,15 @@ export function layout(input) {
     const w = units * size;
     ops.push({ type:'text', text:value, x:x + (centered ? (box - w) / 2 : 0), y, size, w });
   }
-  const {grow,lost}=flexibleNames(f,ops);
+  const {grow,lost,reclaimed}=flexibleNames(f,ops);
   text(f.name, 212, 143, 318, 12, false, 'name');
   text(f.phone, 212, 170.4, 318, 12, false, 'phone');
   const ring = ([cx,cy,rx,ry]) => ops.push({type:'ellipse',cx,cy,rx,ry});
   if (f.impression) ring([[233,257.9+grow,24.4,8.2],[288.1,257.9+grow,24.4,8.2]][kinds.indexOf(f.impression)]);
 
-  let nextY = 480+grow;
+  let nextY = 480+grow-reclaimed;
   if (f.instructions) {
-    const available = (f.diagram ? 150/279 : 1)*(279-lost);
+    const available = (f.diagram ? 150/279 : 1)*(279-lost+reclaimed);
     let lines, leading, size = 12;
     for (; size >= 8; size -= 0.5) {
       lines = wrap(f.instructions, size, 463); leading = size * 1.48;
@@ -170,6 +188,8 @@ export async function renderPdf(input) {
     }
     if (o.type === 'rect') page.drawRectangle({x:o.x,y:H-o.y-o.h,width:o.w,height:o.h,borderColor:black,borderWidth:o.stroke});
     if (o.type === 'text') page.drawText(o.text, {x:o.x,y:H-o.y,size:o.size,font,color:black});
+    if (o.type === 'exampleCard') page.drawImage(await doc.embedJpg(Uint8Array.from(exampleCard)),{x:o.x,y:H-o.y-o.h,width:o.w,height:o.h});
+    if (o.type === 'path') page.drawSvgPath(o.d,{x:o.x,y:H-o.y,borderColor:black,borderWidth:0.75});
     if (o.type === 'ellipse') page.drawEllipse({x:o.cx,y:H-o.cy,xScale:o.rx,yScale:o.ry,borderColor:black,borderWidth:0.85});
     if (o.type === 'image') {
       const {buf,png} = imageData(f[o.source]);
