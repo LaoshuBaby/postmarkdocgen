@@ -29,6 +29,14 @@ for (const value of stamps) {
   const caption=document.createElement('span'); caption.dataset.t=value;
   label.append(box,caption); $('#stampNames').append(label);
 }
+function updateNameFields() {
+  const selected=new Set(Array.from(fields.stampNames).filter(box=>box.checked).map(box=>box.value));
+  for(const [field,active] of [[fields.smallName,selected.has('小型印')],[fields.otherName,selected.has('その他')]]) {
+    field.disabled=!active; field.parentElement.hidden=!active;
+  }
+  fitNameInputs();
+}
+$('#stampNames').addEventListener('input',updateNameFields);
 for (const k of kinds) { const opt=new Option(k,k); opt.dataset.t=k; $('#impression').add(opt); }
 applyLanguage();
 const status=(notice,error=false)=>announce('#status',notice,error);
@@ -42,10 +50,10 @@ function setForm(data) {
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
     else fields[key].value=v[key];
   }
-  fitNameInputs();
+  updateNameFields();
 }
 function fitNameInputs() {
-  for(const el of document.querySelectorAll('.stamp-name')) {
+  for(const el of document.querySelectorAll('.stamp-name:not(:disabled)')) {
     el.style.height='auto'; el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+'px';
   }
 }

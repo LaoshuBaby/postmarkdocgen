@@ -31,8 +31,8 @@
       <fieldset><legend data-t="postmark">02 · 日付印</legend>
         <span class="label" id="stampsLabel"><span data-t="names">日付印の名称</span> <small data-t="multi">複数選択可。選んだ項目に丸が付きます。</small></span>
         <div id="stampNames" class="options" role="group" aria-labelledby="stampsLabel"></div>
-        <label for="smallName"><span data-t="小型印">小型印</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="smallName" name="smallName" rows="1"></textarea>
-        <label for="otherName"><span data-t="その他">その他</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="otherName" name="otherName" rows="1"></textarea>
+        <div hidden><label for="smallName"><span data-t="小型印">小型印</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="smallName" name="smallName" rows="1"></textarea></div>
+        <div hidden><label for="otherName"><span data-t="その他">その他</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="otherName" name="otherName" rows="1"></textarea></div>
         <label for="impression" data-t="impression">押印の種類</label><select id="impression" name="impression"><option value="" data-t="blank">— 空欄 —</option></select>
       </fieldset>
       <fieldset><legend data-t="placement">03 · 押印位置・指示</legend>

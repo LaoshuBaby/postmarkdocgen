@@ -1,6 +1,6 @@
 # 電子押印指示書
 
-单页 A4 本地填表。HTML 用原 PDF 转出的矢量底图预览，导出时则把字、圈和位置图叠加到原 PDF 上。所有字段均可省略；完全不填时，输出与原 PDF 逐字节相同。Node.js 20+，生成 PDF 不需要 Word、Python 或浏览器。
+单页 A4 本地填表。网页预览和 PDF 共用原表版式和字段布局。所有字段均可省略；未选日戳时名称栏留白。未经填写的原件在 `assets/original.pdf`。Node.js 20+，生成 PDF 不需要 Word、Python 或浏览器。
 
 ## 网页
 
@@ -29,7 +29,7 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 |---|---|
 | `name` / `phone` | 申请人姓名 / 日间联系电话；电话是字符串，可保留开头的 0 |
 | `stampNames` | 数组；在 `風景印`、`小型印`、`普通日付印（和文）`、`その他` 中圈选，可多选 |
-| `smallName` / `otherName` | 分别填入“小型印”和“その他”的括号，与圈选相互独立。长戳名会使用整格宽度自动折行，行高和下方内容随之调整 |
+| `smallName` / `otherName` | 勾选对应日戳才输出其名称，未填名称则不加括号。长戳名会使用整格宽度自动折行，行高和下方内容随之调整 |
 | `impression` | `記念押印` 或 `引受消印`，留空则不圈选 |
 | `instructions` | 底部大栏的自由说明；支持换行并自动折行 |
 | `diagram` | `data:image/png;base64,…` 或 `data:image/jpeg;base64,…`，最多 3 MiB，PNG 最多 1600 万像素。图片保持比例，置于说明下方；无说明时独占底栏 |

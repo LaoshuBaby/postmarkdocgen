@@ -46,7 +46,7 @@ const strings = {
   local:['localhost からのみ利用できます。','仅限 localhost。','Localhost only.'], origin:['同一サイトからのリクエストのみ受け付けます。','仅接受本站请求。','Only same-origin requests are accepted.'],
   contentType:['application/json を指定してください。','需要 application/json。','Content-Type must be application/json.'], large:['データが大きすぎます。','表单过大。','Form data is too large.'],
   notFound:['見つかりません。','未找到。','Not found.'], method:['このメソッドは使用できません。','不支持此方法。','Method not allowed.'],
-  cliFields:['個別に指定できる項目：','可单独指定的字段：','Field overrides:'], cliUsage:['--stampNames は複数回指定できます。--diagram と --stampImage は PNG/JPEG のパスまたはデータ URL に対応します。項目を省略すると白紙の原本を出力します。','--stampNames 可重复；--diagram 和 --stampImage 可传 PNG/JPEG 路径或 data URL。无字段时输出原版空表。','Repeat --stampNames for multiple values. --diagram and --stampImage accept PNG/JPEG paths or data URLs. Omit all fields to export the blank original.']
+  cliFields:['個別に指定できる項目：','可单独指定的字段：','Field overrides:'], cliUsage:['--stampNames は複数回指定できます。--diagram と --stampImage は PNG/JPEG のパスまたはデータ URL に対応します。','--stampNames 可重复；--diagram 和 --stampImage 可传 PNG/JPEG 路径或 data URL。','Repeat --stampNames for multiple values. --diagram and --stampImage accept PNG/JPEG paths or data URLs.']
 };
 export const msg = (key,...args) => ({key,args});
 export function text(lang, notice) {

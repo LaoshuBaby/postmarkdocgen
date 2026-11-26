@@ -1,11 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { normalize, stamps, kinds, diagramLimit } from './public/model.mjs';
+import { normalize, kinds, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
 
 const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url));
-const original = asset('original.pdf');
 // Each source page retains text from only one band (none/header/label/body),
 // so clipped-out text is not duplicated in selections or screen readers.
 const reflowBands = asset('reflow-bands.pdf');
@@ -66,7 +65,8 @@ function flexibleNames(f, ops) {
     entries.push({s,x,line,w,mark}); x+=w;
   }
   function name(value) {
-    const s=`（${value || '　　　'}）`;
+    if (!value?.trim()) return;
+    const s=`（${value.trim()}）`;
     if (width(s)*size<=right-x0) { run(s); return; }
     if(x>x0) newline();
     const lines=wrap(s,size,right-x0);
@@ -76,8 +76,12 @@ function flexibleNames(f, ops) {
     }
     lines.forEach((s,i)=>{if(i) newline(); run(s);});
   }
-  run(stamps[0],true); run('・'); run(stamps[1],true); name(f.smallName);
-  newline(); run(stamps[2],true); run('・'); run(stamps[3],true); name(f.otherName);
+  for (const [i,stamp] of f.stampNames.entries()) {
+    if(i) newline();
+    run(stamp,true);
+    if(stamp==='小型印') name(f.smallName);
+    if(stamp==='その他') name(f.otherName);
+  }
   const h=Math.max(oldEnd-top,(line+1)*leading+12), grow=h-(oldEnd-top);
   const firstY=top+(h-line*leading)/2+size*0.34;
   const lost=Math.max(0,grow-38); // use the unused foot margin before borrowing writing space
@@ -91,7 +95,7 @@ function flexibleNames(f, ops) {
   for(const {s,x,line,w,mark} of entries) {
     const y=firstY+line*leading;
     ops.push({type:'text',text:s,x,y,size,w});
-    if(mark && f.stampNames.includes(s)) ops.push({type:'ellipse',cx:x+w/2,cy:y-size*0.34,rx:w/2+2,ry:7.3});
+    if(mark) ops.push({type:'ellipse',cx:x+w/2,cy:y-size*0.34,rx:w/2+2,ry:7.3});
   }
   return {grow,lost};
 }
@@ -105,17 +109,10 @@ export function layout(input) {
     const w = units * size;
     ops.push({ type:'text', text:value, x:x + (centered ? (box - w) / 2 : 0), y, size, w });
   }
-  const flex=width(f.smallName)*10.5>96 || width(f.otherName)*10.5>118;
-  const {grow,lost}=flex ? flexibleNames(f,ops) : {grow:0,lost:0};
+  const {grow,lost}=flexibleNames(f,ops);
   text(f.name, 212, 143, 318, 12, false, 'name');
   text(f.phone, 212, 170.4, 318, 12, false, 'phone');
   const ring = ([cx,cy,rx,ry]) => ops.push({type:'ellipse',cx,cy,rx,ry});
-  if (!flex) {
-    text(f.smallName, 300, 204.5, 96, 10.5, true, '小型印');
-    text(f.otherName, 256, 220.34, 118, 10.5, true, 'その他');
-    const stampRings = [[227.6,200.2,19.1,7.7],[271.6,200.2,19.1,7.7],[461.4,200.2,49.1,7.7],[227.6,216.1,19.1,7.7]];
-    for (const s of f.stampNames) ring(stampRings[stamps.indexOf(s)]);
-  }
   if (f.impression) ring([[233,257.9+grow,24.4,8.2],[288.1,257.9+grow,24.4,8.2]][kinds.indexOf(f.impression)]);
 
   let nextY = 480+grow;
@@ -140,7 +137,6 @@ export function layout(input) {
     const dy = Math.max(0, y + side + 4 - tableTop);
     if (dy) {
       for (const o of ops) { if (o.type === 'ellipse') o.cy += dy; else o.y += dy; }
-      ops.unshift({type:'templateOffset',dy});
     }
     // Stroke is centred on the path; inset half a stroke so the outside edge is exact.
     const stroke = 0.6;
@@ -155,15 +151,12 @@ export function layout(input) {
 
 export async function renderPdf(input) {
   const f = normalize(input), ops = layout(f);
-  if (!ops.length) return original;
-  const sliced=ops.some(o=>o.type==='slice');
-  const doc = await PDFDocument.load(sliced?reflowBands:original, {updateMetadata:false});
+  const doc = await PDFDocument.load(reflowBands, {updateMetadata:false});
   const originals=doc.getPages(), source=originals[0], H=source.getHeight();
-  const page=sliced ? doc.addPage([source.getWidth(),H]) : source;
+  const page=doc.addPage([source.getWidth(),H]);
   doc.registerFontkit(fontkit);
   const font = ops.some(o=>o.type==='text') ? await doc.embedFont(fontBytes, {subset:true, features:{liga:false, kern:false}}) : null;
   for (const o of ops) {
-    if (o.type === 'templateOffset' && !sliced) { page.translateContent(0,-o.dy); page.resetPosition(); }
     if (o.type === 'slice') {
       const band=await doc.embedPage(originals[o.part],{left:o.x,right:o.x+o.w,bottom:H-o.sy-o.sh,top:H-o.sy});
       page.drawPage(band,{x:o.x,y:H-o.y-o.h,width:o.w,height:o.h});
@@ -180,6 +173,6 @@ export async function renderPdf(input) {
       page.drawImage(img,{x:o.x+(o.w-width)/2,y:H-o.y-(o.h+height)/2,width,height});
     }
   }
-  if(sliced) originals.forEach(()=>doc.removePage(0));
+  originals.forEach(()=>doc.removePage(0));
   return Buffer.from(await doc.save());
 }
