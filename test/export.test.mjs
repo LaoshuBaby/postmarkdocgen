@@ -29,8 +29,9 @@ test('blank download is the actual source; prefill and JSON produce identical on
 });
 
 test('official postmark names reflow at normal type size, without losing text or neighbouring selections',()=>{
-  const name='高岡市 藤子・F・不二雄ふるさとギャラリー10 周年記念';
-  for(const n of [name,name.repeat(2),'印'.repeat(256)]) {
+  const parts=['桜','の森','・','文化祭','ひかり',' A','記念','10'];
+  const generatedName=length=>Array.from({length},(_,i)=>parts[i%parts.length]).join('').slice(0,length);
+  for(const n of [64,128,256].map(generatedName)) {
     const ops=layout({smallName:n,otherName:n,stampNames:['小型印','その他'],impression:'記念押印',instructions:'備考',stampSizeCm:4.5});
     const runs=ops.filter(o=>o.type==='text' && o.text!=='備考');
     assert.equal(runs.map(o=>o.text).join(''),`風景印・小型印（${n}）普通日付印（和文）・その他（${n}）`);
