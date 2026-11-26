@@ -1,7 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
-import { keys, inputKeys, diagramLimit } from './public/model.mjs';
+import { keys, inputKeys, normalize, pdfFilename, diagramLimit } from './public/model.mjs';
 import { renderPdf } from './render.mjs';
 import {locales,text,issue,problem} from './public/i18n.mjs';
 
@@ -17,7 +17,7 @@ try {
 ${text(lang,'cliFields')} ${keys.map(k=>'--'+k).join(' ')}
 ${text(lang,'cliUsage')}`);
   else {
-    const {input,output='押印指示書-出力.pdf',help,lang:_,...overrides} = values;
+    const {input,output,help,lang:_,...overrides} = values;
     const base = input ? JSON.parse((await readFile(input,'utf8')).replace(/^\uFEFF/,'')) : {};
     if (!base || typeof base !== 'object' || Array.isArray(base)) throw issue('object');
     for (const key of ['diagram','stampImage']) if (overrides[key] && !overrides[key].startsWith('data:')) {
@@ -25,7 +25,16 @@ ${text(lang,'cliUsage')}`);
       if (bytes.length > diagramLimit) throw issue('imageSize');
       overrides[key] = `data:image/${bytes[0]===0x89?'png':'jpeg'};base64,${bytes.toString('base64')}`;
     }
-    const bytes = await renderPdf({...base,...overrides});
-    await writeFile(output,bytes); console.log(`${resolve(output)} (${bytes.length} bytes)`);
+    const f=normalize({...base,...overrides}), bytes=await renderPdf(f);
+    let target=output??pdfFilename(f);
+    if(output!==undefined) await writeFile(target,bytes);
+    else {
+      const stem=target.slice(0,-4);
+      for(let n=2;;n++) {
+        try { await writeFile(target,bytes,{flag:'wx'}); break; }
+        catch(e) { if(e.code!=='EEXIST') throw e; target=`${stem} (${n}).pdf`; }
+      }
+    }
+    console.log(`${resolve(target)} (${bytes.length} bytes)`);
   }
 } catch (e) { console.error(e.notice || e instanceof SyntaxError ? text(lang,problem(e)) : e.message); process.exitCode=1; }

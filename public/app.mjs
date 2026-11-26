@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,displayStampName,diagramLimit,bodyLimit} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit} from './model.mjs';
 import {locales,msg,text,issue,problem} from './i18n.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 let diagram = '', revision = 0, timer, imageRevision = 0;
@@ -169,7 +169,7 @@ $('#jsonFile').onchange=async e=>{
 };
 $('#form').onsubmit=async e=>{
   e.preventDefault(); if(stampBusy) { status('wait'); return; } const btn=$('#pdf'); btn.disabled=true; status('saving');
-  try { const blob=await (await post('/api/pdf',values())).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download='押印指示書.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
+  try { const f=values(), blob=await (await post('/api/pdf',f)).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=pdfFilename(f);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
   catch(err){status(msg('pdfFailed',problem(err)),true);} finally{btn.disabled=false;}
 };
 try { setForm(fromQuery(new URLSearchParams(location.hash.slice(1) || location.search))); refresh(); } catch(e){status(msg('queryFailed',problem(e)),true);}

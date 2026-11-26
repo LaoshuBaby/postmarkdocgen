@@ -12,6 +12,21 @@ export function displayStampName(f) {
   const names=f.stampNames.filter(s=>!officeStamps.includes(s)).map(s=>s==='小型印'?f.smallName:f.otherName);
   return [...new Set((names.some(Boolean)?names:[f.smallName,f.otherName]).filter(Boolean))].join('／');
 }
+export function pdfFilename(f) {
+  const clean=s=>s.replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,'_').trim().replace(/[. ]+$/u,'');
+  const parts=[officeName(f.postOffice),displayStampName(f)].map(clean).filter(Boolean);
+  const build=()=>['押印指示書',...parts].join('-')+'.pdf';
+  const full=build(), encoder=new TextEncoder(), bytes=s=>encoder.encode(s).length;
+  if(bytes(full)<=240) return full;
+  // Retain some of each identifier, even when both names are long. The suffix
+  // distinguishes names which differ only beyond the filesystem limit.
+  let hash=2166136261; for(const b of encoder.encode(full)) hash=Math.imul(hash^b,16777619);
+  while(bytes(build())>230) {
+    const i=parts.length===2 && bytes(parts[1])>bytes(parts[0])?1:0;
+    parts[i]=Array.from(parts[i]).slice(0,-1).join('');
+  }
+  return build().slice(0,-4)+'-'+(hash>>>0).toString(16).padStart(8,'0')+'.pdf';
+}
 export const diagramLimit = 3 * 1024 * 1024;
 export const bodyLimit = 8 * 1024 * 1024 + 64 * 1024;
 

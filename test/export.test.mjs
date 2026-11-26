@@ -5,6 +5,7 @@ import { once } from 'node:events';
 import { PDFDocument } from 'pdf-lib';
 import { createServer } from '../server.mjs';
 import { layout, renderPdf } from '../render.mjs';
+import {normalize,pdfFilename} from '../public/model.mjs';
 
 test('blank and filled forms retain A4; prefill and JSON produce identical one-page output', async t => {
   const app = createServer(); app.listen(0, '127.0.0.1'); await once(app, 'listening');
@@ -23,6 +24,7 @@ test('blank and filled forms retain A4; prefill and JSON produce identical one-p
   for (const [k,v] of Object.entries(sample)) for (const item of [].concat(v)) query.append(k,item);
   const json = await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(sample)});
   assert.equal(json.status,200); assert.equal(json.headers.get('content-type'),'application/pdf');
+  assert.ok(decodeURIComponent(json.headers.get('content-disposition')).endsWith('押印指示書-見本郵便局-切手展.pdf'));
   const pdf = Buffer.from(await json.arrayBuffer());
   const viaUrl = await fetch(endpoint+'?'+query); assert.equal(viaUrl.status,200);
   assert.deepEqual(Buffer.from(await viaUrl.arrayBuffer()),pdf);
@@ -48,6 +50,15 @@ test('fixed writing area rejects overflowing instructions instead of truncating 
 });
 
 const printedText=f=>layout(f).filter(o=>o.type==='text').map(o=>o.text).join('');
+test('default filenames omit missing components, keep Unicode, and fit filesystem limits',()=>{
+  const file=f=>pdfFilename(normalize(f));
+  assert.equal(file({}),'押印指示書.pdf');
+  assert.equal(file({postOffice:'見本'}),'押印指示書-見本郵便局.pdf');
+  assert.equal(file({stampName:'切手/展'}),'押印指示書-切手_展.pdf');
+  const long={postOffice:'見本',stampName:'記念'.repeat(120)};
+  assert.ok(Buffer.byteLength(file(long))<=240);
+  assert.notEqual(file(long),file({...long,stampName:long.stampName+'夏'}));
+});
 const plainChoices='風景印・普通日付印（和文）・普通日付印（欧文）・小型印・その他';
 test('scenic postmarks use the optional post office without duplicating its suffix',()=>{
   for(const postOffice of ['見本','見本郵便局']) assert.equal(printedText({stampNames:['風景印'],postOffice}),plainChoices.replace('風景印','風景印（見本郵便局）'));

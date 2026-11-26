@@ -3,7 +3,7 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { layout, renderPdf } from './render.mjs';
-import { fromQuery, bodyLimit } from './public/model.mjs';
+import { fromQuery, normalize, pdfFilename, bodyLimit } from './public/model.mjs';
 import {locales,msg,text,problem} from './public/i18n.mjs';
 
 const files = new Map([
@@ -50,8 +50,9 @@ export function createServer() {
       } else if (pdf && req.method === 'GET') input = fromQuery(searchParams);
       else return fail(405,'method');
       if (pdf) {
-        const bytes = await renderPdf(input);
-        res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="oshiin.pdf"; filename*=UTF-8''${encodeURIComponent('押印指示書.pdf')}`}); res.end(bytes);
+        const f=normalize(input), bytes=await renderPdf(f);
+        const filename=encodeURIComponent(pdfFilename(f)).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
+        res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="oshiin.pdf"; filename*=UTF-8''${filename}`}); res.end(bytes);
       } else { const ops = layout(input); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(ops)); }
     } catch (e) { fail(400, problem(e)); }
   });
