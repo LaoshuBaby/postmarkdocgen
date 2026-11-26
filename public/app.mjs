@@ -42,7 +42,14 @@ function setForm(data) {
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
     else fields[key].value=v[key];
   }
+  fitNameInputs();
 }
+function fitNameInputs() {
+  for(const el of document.querySelectorAll('.stamp-name')) {
+    el.style.height='auto'; el.style.height=(el.scrollHeight+el.offsetHeight-el.clientHeight)+'px';
+  }
+}
+window.addEventListener('resize',fitNameInputs);
 function values() {
   const data=new FormData($('#form'));
   if (enabled.checked && !size.validity.valid) throw issue('sizeRange');
@@ -62,8 +69,16 @@ async function post(path,form) {
 function paint(ops, form) {
   const ns='http://www.w3.org/2000/svg', frag=document.createDocumentFragment();
   $('#template').setAttribute('y',0);
+  $('#template').setAttribute('visibility',ops.some(o=>o.type==='slice')?'hidden':'visible');
   for (const o of ops) {
     if (o.type==='templateOffset') { $('#template').setAttribute('y',o.dy); continue; }
+    if (o.type==='slice') {
+      const band=document.createElementNS(ns,'svg'), art=document.createElementNS(ns,'image');
+      const attrs={x:o.x,y:o.y,width:o.w,height:o.h,viewBox:`${o.x} ${o.sy} ${o.w} ${o.sh}`,preserveAspectRatio:'none',overflow:'hidden'};
+      for(const [k,v] of Object.entries(attrs)) band.setAttribute(k,v);
+      art.setAttribute('href','/original.svg'); art.setAttribute('width',595.32); art.setAttribute('height',841.92);
+      band.append(art); frag.append(band); continue;
+    }
     const el=document.createElementNS(ns,o.type);
     let attrs;
     if (o.type==='text') { el.textContent=o.text; attrs={x:o.x,y:o.y,'font-size':o.size,textLength:o.w,lengthAdjust:'spacingAndGlyphs'}; }
@@ -79,10 +94,10 @@ function refresh() {
   const id=++revision; clearTimeout(timer); status('');
   timer=setTimeout(async()=>{
     try { const f=values(), ops=await (await post('/api/layout',f)).json(); if(id===revision) paint(ops,f); }
-    catch(e) { if(id===revision) { paint([], ''); status(msg('previewFailed',problem(e)),true); } }
+    catch(e) { if(id===revision) status(msg('previewFailed',problem(e)),true); }
   },90);
 }
-$('#form').addEventListener('input',e=>{if (e.target.type!=='file') refresh();});
+$('#form').addEventListener('input',e=>{if(e.target.matches('.stamp-name')) fitNameInputs(); if (e.target.type!=='file') refresh();});
 enabled.oninput=()=>{ ++stampRevision; stampBusy=false; stampControls(); stampNotice(''); };
 $('#removeStamp').onclick=()=>{ ++stampRevision; stampBusy=false; stampImage=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
 $('#chooseStamp').onclick=()=>$('#stampFile').click();

@@ -28,8 +28,19 @@ test('blank download is the actual source; prefill and JSON produce identical on
   assert.equal(doc.getPageCount(),1); assert.deepEqual(doc.getPage(0).getSize(),src.getPage(0).getSize());
 });
 
-test('fixed printable area rejects overflowing content instead of truncating it',()=>{
-  assert.throws(()=>layout({smallName:'印'.repeat(40)}),e=>e.notice?.key==='width');
+test('official postmark names reflow at normal type size, without losing text or neighbouring selections',()=>{
+  const name='高岡市 藤子・F・不二雄ふるさとギャラリー10 周年記念';
+  for(const n of [name,name.repeat(2),'印'.repeat(256)]) {
+    const ops=layout({smallName:n,otherName:n,stampNames:['小型印','その他'],impression:'記念押印',instructions:'備考',stampSizeCm:4.5});
+    const runs=ops.filter(o=>o.type==='text' && o.text!=='備考');
+    assert.equal(runs.map(o=>o.text).join(''),`風景印・小型印（${n}）普通日付印（和文）・その他（${n}）`);
+    assert.ok(runs.every(o=>o.size===10.5 && o.x>=211 && o.x+o.w<=532.001));
+    const rings=ops.filter(o=>o.type==='ellipse'); assert.equal(rings.length,3);
+    assert.ok(runs.at(-1).y < rings.at(-1).cy && ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
+  }
+});
+
+test('fixed writing area rejects overflowing instructions instead of truncating them',()=>{
   assert.throws(()=>layout({instructions:'切手\n'.repeat(80)}),e=>e.notice?.key==='overflow');
   assert.deepEqual(layout({name:null,stampNames:[],instructions:''}),[]);
 });

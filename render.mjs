@@ -6,6 +6,9 @@ import {issue,msg} from './public/i18n.mjs';
 
 const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url));
 const original = asset('original.pdf');
+// Each source page retains text from only one band (none/header/label/body),
+// so clipped-out text is not duplicated in selections or screen readers.
+const reflowBands = asset('reflow-bands.pdf');
 const fontBytes = asset('form-jp.ttf');
 const face = fontkit.create(fontBytes);
 const widths = new Map();
@@ -49,6 +52,50 @@ function imageData(url) {
   return { buf, png };
 }
 
+// Reflow the printed choices as well as the two names. Each bracketed name gets
+// the full cell width if it cannot stay with its label. Circle anchors travel
+// with their labels. Coordinates also drive the browser preview.
+function flexibleNames(f, ops) {
+  const x0=211, right=532, top=180.02, oldEnd=236.78, size=10.5, leading=15.8;
+  let x=x0, line=0;
+  const entries=[];
+  function newline() { x=x0; line++; }
+  function run(s, mark) {
+    const w=width(s)*size;
+    if(x>x0 && x+w>right) newline();
+    entries.push({s,x,line,w,mark}); x+=w;
+  }
+  function name(value) {
+    const s=`（${value || '　　　'}）`;
+    if (width(s)*size<=right-x0) { run(s); return; }
+    if(x>x0) newline();
+    const lines=wrap(s,size,right-x0);
+    // Do not leave the closing bracket on a line by itself.
+    if(lines.at(-1)==='）' && lines.length>1) {
+      const prev=Array.from(lines.at(-2)); lines[lines.length-1]=prev.pop()+'）'; lines[lines.length-2]=prev.join('');
+    }
+    lines.forEach((s,i)=>{if(i) newline(); run(s);});
+  }
+  run(stamps[0],true); run('・'); run(stamps[1],true); name(f.smallName);
+  newline(); run(stamps[2],true); run('・'); run(stamps[3],true); name(f.otherName);
+  const h=Math.max(oldEnd-top,(line+1)*leading+12), grow=h-(oldEnd-top);
+  const firstY=top+(h-line*leading)/2+size*0.34;
+  const lost=Math.max(0,grow-38); // use the unused foot margin before borrowing writing space
+  function slice(part,sy,sh,y,height=sh,x=0,w=595.32) { ops.push({type:'slice',part,sy,sh,x,w,y,h:height}); }
+  slice(1,0,top,0);                                      // unchanged header and applicant fields
+  slice(0,top+1,2,top,h);                                // extend the empty cell colours and ruled edges
+  slice(2,195,27,195+grow/2,27,62,138);                  // centre the original left-hand label
+  slice(3,oldEnd,471.43-oldEnd,oldEnd+grow);              // purpose, directions and illustrated example
+  slice(0,471.43,767.976-471.43,471.43+grow,767.976-471.43-lost);
+  slice(0,767.976,1,767.976+grow-lost);                   // keep bottom rule thickness
+  for(const {s,x,line,w,mark} of entries) {
+    const y=firstY+line*leading;
+    ops.push({type:'text',text:s,x,y,size,w});
+    if(mark && f.stampNames.includes(s)) ops.push({type:'ellipse',cx:x+w/2,cy:y-size*0.34,rx:w/2+2,ry:7.3});
+  }
+  return {grow,lost};
+}
+
 export function layout(input) {
   const f = normalize(input), ops = [];
   function text(value, x, y, box, preferred, centered, label) {
@@ -58,18 +105,22 @@ export function layout(input) {
     const w = units * size;
     ops.push({ type:'text', text:value, x:x + (centered ? (box - w) / 2 : 0), y, size, w });
   }
+  const flex=width(f.smallName)*10.5>96 || width(f.otherName)*10.5>118;
+  const {grow,lost}=flex ? flexibleNames(f,ops) : {grow:0,lost:0};
   text(f.name, 212, 143, 318, 12, false, 'name');
   text(f.phone, 212, 170.4, 318, 12, false, 'phone');
-  text(f.smallName, 300, 204.5, 96, 10.5, true, '小型印');
-  text(f.otherName, 256, 220.34, 118, 10.5, true, 'その他');
   const ring = ([cx,cy,rx,ry]) => ops.push({type:'ellipse',cx,cy,rx,ry});
-  const stampRings = [[227.6,200.2,19.1,7.7],[271.6,200.2,19.1,7.7],[461.4,200.2,49.1,7.7],[227.6,216.1,19.1,7.7]];
-  for (const s of f.stampNames) ring(stampRings[stamps.indexOf(s)]);
-  if (f.impression) ring([[233,257.9,24.4,8.2],[288.1,257.9,24.4,8.2]][kinds.indexOf(f.impression)]);
+  if (!flex) {
+    text(f.smallName, 300, 204.5, 96, 10.5, true, '小型印');
+    text(f.otherName, 256, 220.34, 118, 10.5, true, 'その他');
+    const stampRings = [[227.6,200.2,19.1,7.7],[271.6,200.2,19.1,7.7],[461.4,200.2,49.1,7.7],[227.6,216.1,19.1,7.7]];
+    for (const s of f.stampNames) ring(stampRings[stamps.indexOf(s)]);
+  }
+  if (f.impression) ring([[233,257.9+grow,24.4,8.2],[288.1,257.9+grow,24.4,8.2]][kinds.indexOf(f.impression)]);
 
-  let nextY = 480;
+  let nextY = 480+grow;
   if (f.instructions) {
-    const available = f.diagram ? 150 : 279;
+    const available = (f.diagram ? 150/279 : 1)*(279-lost);
     let lines, leading, size = 12;
     for (; size >= 8; size -= 0.5) {
       lines = wrap(f.instructions, size, 463); leading = size * 1.48;
@@ -82,7 +133,7 @@ export function layout(input) {
     }
     nextY += 4;
   }
-  if (f.diagram) { imageData(f.diagram); ops.push({type:'image',source:'diagram',x:65.5,y:nextY,w:464,h:759-nextY}); }
+  if (f.diagram) { imageData(f.diagram); ops.push({type:'image',source:'diagram',x:65.5,y:nextY,w:464,h:759+grow-lost-nextY}); }
   if (f.stampSizeCm) {
     const cm = 72 / 2.54, side = f.stampSizeCm * cm, tableTop = 124.58;
     const x = 56.64, y = Math.max(0.5 * cm, (tableTop - side) / 2);
@@ -105,12 +156,18 @@ export function layout(input) {
 export async function renderPdf(input) {
   const f = normalize(input), ops = layout(f);
   if (!ops.length) return original;
-  const doc = await PDFDocument.load(original, {updateMetadata:false});
-  const page = doc.getPage(0), H = page.getHeight();
+  const sliced=ops.some(o=>o.type==='slice');
+  const doc = await PDFDocument.load(sliced?reflowBands:original, {updateMetadata:false});
+  const originals=doc.getPages(), source=originals[0], H=source.getHeight();
+  const page=sliced ? doc.addPage([source.getWidth(),H]) : source;
   doc.registerFontkit(fontkit);
   const font = ops.some(o=>o.type==='text') ? await doc.embedFont(fontBytes, {subset:true, features:{liga:false, kern:false}}) : null;
   for (const o of ops) {
-    if (o.type === 'templateOffset') { page.translateContent(0,-o.dy); page.resetPosition(); }
+    if (o.type === 'templateOffset' && !sliced) { page.translateContent(0,-o.dy); page.resetPosition(); }
+    if (o.type === 'slice') {
+      const band=await doc.embedPage(originals[o.part],{left:o.x,right:o.x+o.w,bottom:H-o.sy-o.sh,top:H-o.sy});
+      page.drawPage(band,{x:o.x,y:H-o.y-o.h,width:o.w,height:o.h});
+    }
     if (o.type === 'rect') page.drawRectangle({x:o.x,y:H-o.y-o.h,width:o.w,height:o.h,borderColor:black,borderWidth:o.stroke});
     if (o.type === 'text') page.drawText(o.text, {x:o.x,y:H-o.y,size:o.size,font,color:black});
     if (o.type === 'ellipse') page.drawEllipse({x:o.cx,y:H-o.cy,xScale:o.rx,yScale:o.ry,borderColor:black,borderWidth:0.85});
@@ -123,5 +180,6 @@ export async function renderPdf(input) {
       page.drawImage(img,{x:o.x+(o.w-width)/2,y:H-o.y-(o.h+height)/2,width,height});
     }
   }
+  if(sliced) originals.forEach(()=>doc.removePage(0));
   return Buffer.from(await doc.save());
 }

@@ -28,6 +28,7 @@ export function normalize(source = {}) {
       if (v && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) throw issue('dataUrl',key);
     } else {
       v = v.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').normalize('NFC');
+      if (key === 'smallName' || key === 'otherName') v=v.replace(/\n/g,' ');
       if (key !== 'instructions' && v.includes('\n')) throw issue('oneLine',key);
       if (/[\u0000-\u0009\u000b-\u001f\u007f]/.test(v)) throw issue('control',key);
       if (v.length > (key === 'instructions' ? 5000 : 256)) throw issue('length',key);
