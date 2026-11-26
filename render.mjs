@@ -78,7 +78,7 @@ function flexibleNames(f, ops, size=10.5) {
   }
   const office=f.postOffice.trim();
   for (const stamp of stamps) {
-    if(x>x0) x+=size; // leave a gap between choices; run() wraps whole labels
+    if(x>x0) run('・');
     const selected=f.stampNames.includes(stamp);
     run(stamp,selected);
     if(!selected) continue;
