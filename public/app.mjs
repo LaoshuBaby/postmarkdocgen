@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,webImage} from './model.mjs';
 import {locales,msg,text,issue,problem} from './i18n.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 let diagram = '', revision = 0, timer, imageRevision = 0;
@@ -126,7 +126,7 @@ async function loadStamp(getSource, scenic=false) {
   try {
     const source=await getSource();
     let src;
-    if(scenic) src=source.stampImage;
+    if(source?.stampImage) src=source.stampImage;
     else {
       if (!source || !stampTypes.includes(source.type)) throw issue('pickStamp');
       src=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(issue('readImage'));r.readAsDataURL(source);});
@@ -148,6 +148,11 @@ $('#scenicImport').onsubmit=async e=>{
   try { await loadStamp(async()=>(await post('/api/import-scenic',{url})).json(),true); }
   finally { btn.disabled=false; }
 };
+$('#loadImageUrl').onclick=()=>loadStamp(async()=>{
+  const url=$('#imageUrl').value.trim(); if(!webImage(url)) throw issue('imageLink');
+  return (await post('/api/resolve',{stampImage:url})).json();
+});
+$('#imageUrl').onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();$('#loadImageUrl').click();} };
 $('#stampFile').onchange=e=>{const f=e.target.files[0]; if(f) loadStamp(()=>f); e.target.value='';};
 document.addEventListener('paste',e=>{
   const d=e.clipboardData; if(!d) return;
@@ -177,12 +182,12 @@ $('#diagramFile').onchange=async e=>{
 $('#import').onclick=()=>$('#jsonFile').click();
 async function importForm(raw) {
   let f=raw;
-  if(raw?.scenicUrl) {
-    $('#form').inert=true; $('#scenicImport').inert=true; status('scenicLoading');
+  if(raw?.scenicUrl || webImage(raw?.stampImage)) {
+    $('#form').inert=true; $('#scenicImport').inert=true; status(raw.scenicUrl?'scenicLoading':'reading');
     try { f=await (await post('/api/resolve',raw)).json(); }
     finally { $('#form').inert=false; $('#scenicImport').inert=false; }
   }
-  setForm(f); $('#scenicUrl').value=raw?.scenicUrl||''; refresh();
+  setForm(f); $('#scenicUrl').value=raw?.scenicUrl||''; $('#imageUrl').value=webImage(raw?.stampImage)?raw.stampImage:''; refresh();
 }
 $('#jsonFile').onchange=async e=>{
   try { const file=e.target.files[0]; if(!file) return; if(file.size>bodyLimit) throw issue('jsonSize'); await importForm(JSON.parse((await file.text()).replace(/^\uFEFF/,''))); }

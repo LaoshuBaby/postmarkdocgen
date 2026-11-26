@@ -5,6 +5,11 @@ export const kinds = ['記念押印', '引受消印'];
 export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition'];
 export const inputKeys = [...keys,'smallName','otherName']; // legacy JSON, URL and CLI inputs
 export const sourceKeys = [...inputKeys,'scenicUrl'];
+export const webImage=v=>typeof v==='string' && /^https?:\/\//i.test(v);
+export function inlineStamp(v) {
+  if(typeof v==='string' && /^(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]*={0,2}$/.test(v)) return `data:image/${v[0]==='/'?'jpeg':'png'};base64,${v}`;
+  return v;
+}
 export function officeName(value) {
   const s=value.trim(); return !s || s.includes('郵便局') ? s : `${s}郵便局`;
 }
@@ -58,6 +63,7 @@ export function normalize(source = {}) {
     }
     if (typeof v !== 'string') throw issue('string',key);
     if (key === 'diagram' || key === 'stampImage') {
+      if(key==='stampImage') v=inlineStamp(v);
       if (v.length > Math.ceil(diagramLimit / 3) * 4 + 32) throw issue('imageSize');
       if (v && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) throw issue('dataUrl',key);
     } else {

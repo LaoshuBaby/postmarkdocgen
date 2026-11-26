@@ -40,10 +40,12 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 | `showExample` / `examplePosition` | 第 03 节的填写示例。默认开启、右下角（`corner`）；可选左下角（`bottom-left`）、正右方（`right`）或正下方（`below`）。`showExample: false` 隐藏整栏并腾出书写空间 |
 | `instructions` | 底部大栏的自由说明；支持换行并自动折行 |
 | `diagram` | `data:image/png;base64,…` 或 `data:image/jpeg;base64,…`，最多 3 MiB，PNG 最多 1600 万像素。图片保持比例，置于说明下方；无说明时独占底栏 |
-| `stampImage` | 左上角戳样，与底部位置图独立；同 `diagram` 的 data URL 格式与限制，CLI 也接受图片文件路径 |
+| `stampImage` | 左上角戳样。可传公网 HTTP(S) PNG/JPEG 图片直链、`data:image/png;base64,…` / `data:image/jpeg;base64,…`，或 PNG/JPEG 的纯 Base64。最多 3 MiB，CLI 还接受本地文件路径 |
 | `stampSizeCm` | 正方形外框的边长，2 至 4.5 cm。只传边长生成空框，只传图默认 3 cm，两项都不传则不显示 |
 
 字段太长、超出原版栏位或遇到内置字体缺字时会提示，不会静默截断或挤出第二页。
+
+`scenicUrl` 是**网页链接**（自动读邮局名和图片）；`stampImage` 的 HTTP(S) 链接是**图片本身**。data URL 不访问网络，逗号后面就是图片的 Base64。在 URL 查询或片段中传这些值时请用 `URLSearchParams` 编码，长 Base64 建议放在 JSON 里。
 
 ## URL 预填 / HTTP 导出
 
