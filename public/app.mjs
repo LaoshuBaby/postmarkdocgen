@@ -12,12 +12,13 @@ function announce(id,notice,error=false) {
 }
 function applyLanguage() {
   document.documentElement.lang=lang==='zh'?'zh-CN':lang;
-  $('#language').value=lang;
+  $('#language').setAttribute('aria-label',text(lang,'language'));
+  for(const btn of document.querySelectorAll('#language button')) btn.setAttribute('aria-pressed',String(btn.value===lang));
   for(const node of document.querySelectorAll('[data-t]')) node.textContent=text(lang,node.dataset.t);
   $('#instructions').placeholder=text(lang,'placeholder'); $('#paper').setAttribute('aria-label',text(lang,'previewAria'));
   for (const [id,notice] of notices) $(id).textContent=text(lang,notice);
 }
-$('#language').onchange=e=>{ lang=e.target.value; applyLanguage(); try {localStorage.setItem(storageKey,lang);} catch {} };
+for(const btn of document.querySelectorAll('#language button')) btn.onclick=()=>{ lang=btn.value; applyLanguage(); try {localStorage.setItem(storageKey,lang);} catch {} };
 function stampControls() {
   $('#stampTools').hidden=!enabled.checked; size.disabled=!enabled.checked;
   $('#removeStamp').hidden=!stampImage;

@@ -1,7 +1,13 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-t="title">電子押印指示書</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.mjs"></script></head>
 <body>
-<header class="mast"><div><span class="seal" aria-hidden="true">印</span><h1 data-t="title">電子押印指示書</h1></div><label class="language"><span data-t="language">言語</span> <select id="language"><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option></select></label></header>
+<header class="mast"><div><span class="seal" aria-hidden="true">印</span><h1 data-t="title">電子押印指示書</h1></div>
+  <div id="language" role="group" aria-label="言語">
+    <button type="button" value="ja" lang="ja" aria-pressed="true">日本語</button>
+    <button type="button" value="zh" lang="zh-CN" aria-pressed="false">中文</button>
+    <button type="button" value="en" lang="en" aria-pressed="false">English</button>
+  </div>
+</header>
 <main>
   <section class="controls" aria-labelledby="formTitle">
     <p class="eyebrow">FORM / 01</p><h2 id="formTitle" data-t="form">指示書の記入</h2><p class="hint intro" data-t="intro">すべて任意です。プレビューで実際の配置を確認できます。</p>
