@@ -54,8 +54,8 @@ function imageData(url) {
 // Reflow the printed choices as well as the two names. Each bracketed name gets
 // the full cell width if it cannot stay with its label. Circle anchors travel
 // with their labels. Coordinates also drive the browser preview.
-function flexibleNames(f, ops) {
-  const x0=211, right=532, top=180.02, oldEnd=236.78, size=10.5, leading=15.8;
+function flexibleNames(f, ops, size=10.5) {
+  const x0=211, right=532, top=180.02, oldEnd=236.78, leading=size*1.5;
   let x=x0, line=0;
   const entries=[];
   function newline() { x=x0; line++; }
@@ -85,6 +85,9 @@ function flexibleNames(f, ops) {
     if(stamp==='その他') name(f.otherName);
   }
   const h=Math.max(oldEnd-top,(line+1)*leading+12), grow=h-(oldEnd-top);
+  // With all three office-based stamps, a very long shared note prints three times.
+  // Reserve room for the writing area before creating the template slices.
+  if(grow>279 && size>6.5) return flexibleNames(f,ops,size-0.5);
   const firstY=top+(h-line*leading)/2+size*0.34;
   const lost=Math.max(0,grow-38); // use the unused foot margin before borrowing writing space
   function slice(part,sy,sh,y,height=sh,x=0,w=595.32) { ops.push({type:'slice',part,sy,sh,x,w,y,h:height}); }
@@ -97,7 +100,7 @@ function flexibleNames(f, ops) {
   for(const {s,x,line,w,mark} of entries) {
     const y=firstY+line*leading;
     ops.push({type:'text',text:s,x,y,size,w});
-    if(mark) ops.push({type:'ellipse',cx:x+w/2,cy:y-size*0.34,rx:w/2+2,ry:7.3});
+    if(mark) ops.push({type:'ellipse',cx:x+w/2,cy:y-size*0.34,rx:w/2+2,ry:size*0.7});
   }
   return {grow,lost};
 }

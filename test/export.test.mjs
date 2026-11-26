@@ -16,7 +16,7 @@ test('blank and filled forms retain A4; prefill and JSON produce identical one-p
   assert.equal(blank.getPageCount(),1);
   assert.deepEqual(blank.getPage(0).getSize(),(await PDFDocument.load(original)).getPage(0).getSize());
   const sample = JSON.parse(await asset('../example.json'));
-  sample.stampNames = ['小型印','その他']; sample.otherName='臨時印';
+  sample.stampNames = ['小型印','普通日付印（欧文）','その他']; sample.postOffice='見本'; sample.otherName='臨時印';
   sample.diagram='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=';
   sample.stampImage=sample.diagram; sample.stampSizeCm=4.5;
   const query = new URLSearchParams();
@@ -56,4 +56,13 @@ test('scenic postmarks use the optional post office without duplicating its suff
 test('only requested postmarks are printed and blank details have no parentheses',()=>{
   assert.equal(printedText({smallName:'以前の入力'}),'');
   assert.equal(printedText({stampNames:['その他','小型印'],smallName:'　 ',otherName:'見本'}),'小型印その他（見本）');
+});
+
+test('both standard date stamps follow the scenic stamp and share its office annotation',()=>{
+  const scenic='風景印', jp='普通日付印（和文）', roman='普通日付印（欧文）';
+  const stampNames=['その他',roman,'小型印',jp,scenic];
+  assert.equal(printedText({stampNames,postOffice:'見本'}),`${scenic}（見本郵便局）${jp}（見本郵便局）${roman}（見本郵便局）小型印その他`);
+  assert.equal(printedText({stampNames:[roman]}),roman);
+  const ops=layout({stampNames,postOffice:'浜'.repeat(256),smallName:'山'.repeat(256),otherName:'森'.repeat(256),stampSizeCm:4.5});
+  assert.ok(ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
 });
