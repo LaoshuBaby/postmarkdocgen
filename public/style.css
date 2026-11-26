@@ -7,3 +7,4 @@ main{display:grid;grid-template-columns:minmax(310px,370px) minmax(0,1fr);max-wi
 .mast{gap:10px;flex-wrap:wrap}#language{display:inline-flex;gap:2px;margin-inline-start:auto;border:1px solid #86998f;border-radius:6px;padding:2px}#language button{border:0;padding:5px 10px;border-radius:3px;background:transparent;color:white;font-size:14px;white-space:nowrap}#language button:hover{background:#40594e}#language button[aria-pressed=true]{background:#fff;color:#263b34}#language button:focus-visible{outline:2px solid #f0d1ad;outline-offset:0}
 textarea.stamp-name{display:block;min-height:0;resize:none;overflow:hidden;overflow-wrap:anywhere}
 #impressionGroup input[type=radio]{width:auto;margin:0;padding:0;accent-color:#38574a}
+#scenicImport{margin-top:20px}#loadScenic{margin-top:8px}#scenicStatus{font-size:13px;color:#305b43;margin-top:5px}#scenicStatus.error{color:#992f26}

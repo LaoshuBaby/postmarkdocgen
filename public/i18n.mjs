@@ -2,6 +2,12 @@
 // are independent of the language used to describe them.
 export const locales = ['ja','zh','en'];
 const strings = {
+  scenicImport:['日本郵便の風景印を取り込む','从日本邮政导入风景戳','Import a Japan Post scenic postmark'],
+  scenicLink:['風景印の詳細ページ URL','风景印详情页链接','Scenic postmark page URL'], scenicButton:['郵便局名と印影を取り込む','导入邮局名和戳样','Import office and postmark image'],
+  scenicLoading:['日本郵便から読み込み中…','正在从日本邮政读取…','Reading from Japan Post…'], scenicDone:['{0}の風景印を取り込みました。','已导入{0}的风景戳。','Imported the scenic postmark for {0}.'],
+  scenicUrl:['日本郵便の風景印の詳細ページ URL を入力してください。','请输入日本邮政的风景印详情页链接。','Enter a Japan Post scenic postmark detail URL.'],
+  scenicMarkup:['ページに郵便局名または印影が見つかりません。','在页面中找不到邮局名或风景戳图片。','The page does not contain an identifiable office and postmark image.'],
+  scenicRead:['ページまたは画像を取得できませんでした。','未能读取详情页或戳样图片。','Could not retrieve the detail page or its image.'],
   title:['電子押印指示書','电子求戳指示书','Postmark Instruction Form'],
   language:['言語','语言','Language'], form:['指示書の記入','填写指示书','Fill in the form'],
   intro:['すべて任意です。プレビューで実際の配置を確認できます。','所有项目均可留空，可在预览中查看实际版式。','All fields are optional. The preview shows where each entry will appear.'],

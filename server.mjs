@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { layout, renderPdf } from './render.mjs';
 import { fromQuery, normalize, pdfFilename, bodyLimit } from './public/model.mjs';
 import {locales,msg,text,problem} from './public/i18n.mjs';
+import {importScenic} from './scenic.mjs';
 
 const files = new Map([
   ['/', ['public/index.html','text/html; charset=utf-8']],
@@ -40,12 +41,13 @@ export function createServer() {
         res.writeHead(200,{'Content-Type':type}); res.end(bytes); return;
       }
       const pdf = pathname === '/api/pdf';
-      if (!pdf && pathname !== '/api/layout') return fail(404,'notFound');
+      const scenic=pathname==='/api/import-scenic';
+      if (!pdf && !scenic && pathname !== '/api/layout') return fail(404,'notFound');
       let input;
       if (req.method === 'POST') {
         if (req.headers['content-type']?.split(';')[0] !== 'application/json') return fail(415,'contentType');
         const chunks = []; let length = 0;
-        for await (const chunk of req) { length += chunk.length; if (length > bodyLimit) return fail(413,'large'); chunks.push(chunk); }
+        for await (const chunk of req) { length += chunk.length; if (length > (scenic?8192:bodyLimit)) return fail(413,'large'); chunks.push(chunk); }
         input = JSON.parse(Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/,''));
       } else if (pdf && req.method === 'GET') input = fromQuery(searchParams);
       else return fail(405,'method');
@@ -53,7 +55,7 @@ export function createServer() {
         const f=normalize(input), bytes=await renderPdf(f);
         const filename=encodeURIComponent(pdfFilename(f)).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
         res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="oshiin.pdf"; filename*=UTF-8''${filename}`}); res.end(bytes);
-      } else { const ops = layout(input); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(ops)); }
+      } else { const result=scenic?await importScenic(input?.url):layout(input); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(result)); }
     } catch (e) { fail(400, problem(e)); }
   });
 }

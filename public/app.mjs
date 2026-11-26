@@ -120,22 +120,34 @@ $('#removeStamp').onclick=()=>{ ++stampRevision; stampBusy=false; stampImage='';
 $('#chooseStamp').onclick=()=>$('#stampFile').click();
 $('#chooseDiagram').onclick=()=>$('#diagramFile').click();
 const stampTypes=['image/png','image/jpeg','image/webp'];
-async function loadStamp(getBlob) {
-  const job=++stampRevision; stampBusy=true; stampNotice('reading');
+async function loadStamp(getSource, scenic=false) {
+  const report=scenic?(m,err)=>announce('#scenicStatus',m,err):stampNotice;
+  const job=++stampRevision; stampBusy=true; report(scenic?'scenicLoading':'reading');
   try {
-    const file=await getBlob();
-    if (!file || !stampTypes.includes(file.type)) throw issue('pickStamp');
-    const src=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(issue('readImage'));r.readAsDataURL(file);});
+    const source=await getSource();
+    let src;
+    if(scenic) src=source.stampImage;
+    else {
+      if (!source || !stampTypes.includes(source.type)) throw issue('pickStamp');
+      src=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(issue('readImage'));r.readAsDataURL(source);});
+    }
     const img=new Image(); img.src=src; await img.decode().catch(()=>{throw issue('readImage');});
     if (job!==stampRevision) return;
     // 840 px gives >470 dpi at 4.5 cm; RGBA PNG still fits the 3 MiB limit.
     const ratio=Math.min(1,840/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(img.naturalWidth*ratio)); c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
     const ctx=c.getContext('2d'); ctx.imageSmoothingQuality='high'; ctx.drawImage(img,0,0,c.width,c.height);
-    stampImage=c.toDataURL('image/png'); enabled.checked=true; stampControls(); refresh(); stampNotice('added');
-  } catch(e) { if(job===stampRevision) stampNotice(problem(e),true); }
-  finally { if(job===stampRevision) stampBusy=false; }
+    stampImage=c.toDataURL('image/png'); enabled.checked=true;
+    if(scenic) { fields.postOffice.value=source.postOffice; $('#stampNames input[value="風景印"]').checked=true; $('#stampFile').value=''; stampNotice('added'); }
+    stampControls(); refresh(); report(scenic?msg('scenicDone',source.postOffice):'added');
+  } catch(e) { if(job===stampRevision) report(problem(e),true); }
+  finally { if(job===stampRevision) stampBusy=false; else if(scenic) report(''); }
 }
+$('#scenicImport').onsubmit=async e=>{
+  e.preventDefault(); const btn=$('#loadScenic'), url=$('#scenicUrl').value.trim(); btn.disabled=true;
+  try { await loadStamp(async()=>(await post('/api/import-scenic',{url})).json(),true); }
+  finally { btn.disabled=false; }
+};
 $('#stampFile').onchange=e=>{const f=e.target.files[0]; if(f) loadStamp(()=>f); e.target.value='';};
 document.addEventListener('paste',e=>{
   const d=e.clipboardData; if(!d) return;
