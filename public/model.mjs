@@ -1,7 +1,8 @@
 import {issue} from './i18n.mjs';
 export const stamps = ['風景印', '小型印', '普通日付印（和文）', 'その他'];
+export const officeStamps = ['風景印'];
 export const kinds = ['記念押印', '引受消印'];
-export const keys = ['name', 'phone', 'stampNames', 'smallName', 'otherName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm'];
+export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'smallName', 'otherName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm'];
 export const diagramLimit = 3 * 1024 * 1024;
 export const bodyLimit = 8 * 1024 * 1024 + 64 * 1024;
 

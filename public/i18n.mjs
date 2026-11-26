@@ -13,6 +13,7 @@ const strings = {
   applicant:['01 · 申込者','01 · 申请人','01 · Applicant'], name:['お申込者氏名','申请人姓名','Applicant name'], phone:['日中連絡可能な電話番号','日间联系电话','Daytime phone number'],
   postmark:['02 · 日付印','02 · 日戳','02 · Postmark'], names:['日付印の名称','日戳名称','Postmark type'], multi:['複数選択可。選んだ項目に丸が付きます。','可多选，选中项会画圈。','Select one or more to circle on the form.'],
   '風景印':['風景印','风景戳','Scenic postmark'], '小型印':['小型印','小型纪念戳','Special pictorial postmark'],
+  postOffice:['郵便局名','邮局名称','Post office name'], officeHint:['「郵便局」は省略できます','可省略「郵便局」后缀','The suffix 郵便局 is optional'],
   '普通日付印（和文）':['普通日付印（和文）','普通日戳（日文）','Standard date stamp (Japanese)'], 'その他':['その他','其他','Other'],
   parentheses:['括弧内の名称','括号内名称','Name in parentheses'], impression:['押印の種類','盖戳方式','Purpose'], blank:['— 空欄 —','— 留空 —','— Leave blank —'],
   '記念押印':['記念押印','纪念盖戳','Commemorative postmark'], '引受消印':['引受消印','收寄销戳','Cancellation for mailing'],

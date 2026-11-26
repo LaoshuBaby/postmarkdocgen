@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,diagramLimit,bodyLimit} from './model.mjs';
+import {normalize,fromQuery,stamps,officeStamps,kinds,keys,diagramLimit,bodyLimit} from './model.mjs';
 import {locales,msg,text,issue,problem} from './i18n.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 let diagram = '', revision = 0, timer, imageRevision = 0;
@@ -31,7 +31,7 @@ for (const value of stamps) {
 }
 function updateNameFields() {
   const selected=new Set(Array.from(fields.stampNames).filter(box=>box.checked).map(box=>box.value));
-  for(const [field,active] of [[fields.smallName,selected.has('小型印')],[fields.otherName,selected.has('その他')]]) {
+  for(const [field,active] of [[fields.postOffice,officeStamps.some(s=>selected.has(s))],[fields.smallName,selected.has('小型印')],[fields.otherName,selected.has('その他')]]) {
     field.disabled=!active; field.parentElement.hidden=!active;
   }
   fitNameInputs();

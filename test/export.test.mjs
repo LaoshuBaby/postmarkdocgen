@@ -48,6 +48,11 @@ test('fixed writing area rejects overflowing instructions instead of truncating 
 });
 
 const printedText=f=>layout(f).filter(o=>o.type==='text').map(o=>o.text).join('');
+test('scenic postmarks use the optional post office without duplicating its suffix',()=>{
+  for(const postOffice of ['見本','見本郵便局']) assert.equal(printedText({stampNames:['風景印'],postOffice}),'風景印（見本郵便局）');
+  assert.equal(printedText({stampNames:['風景印'],postOffice:'　'}),'風景印');
+  assert.equal(printedText({stampNames:['小型印'],postOffice:'見本'}),'小型印');
+});
 test('only requested postmarks are printed and blank details have no parentheses',()=>{
   assert.equal(printedText({smallName:'以前の入力'}),'');
   assert.equal(printedText({stampNames:['その他','小型印'],smallName:'　 ',otherName:'見本'}),'小型印その他（見本）');
