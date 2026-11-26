@@ -37,7 +37,13 @@ function updateNameFields() {
   fitNameInputs();
 }
 $('#stampNames').addEventListener('input',updateNameFields);
-for (const k of kinds) { const opt=new Option(k,k); opt.dataset.t=k; $('#impression').add(opt); }
+for (const value of kinds) {
+  const box=document.createElement('input'), label=document.createElement('label'), caption=document.createElement('span');
+  Object.assign(box,{type:'radio',name:'impression',value}); caption.dataset.t=value;
+  label.append(box,caption); $('#impressionGroup').append(label);
+}
+$('#impressionGroup').oninput=()=>{ $('#clearKind').hidden=false; };
+$('#clearKind').onclick=()=>{ for(const b of fields.impression) b.checked=false; $('#clearKind').hidden=true; fields.impression[0].focus(); refresh(); };
 applyLanguage();
 const status=(notice,error=false)=>announce('#status',notice,error);
 const stampNotice=(notice,error=false)=>announce('#stampMessage',notice,error);
@@ -48,6 +54,7 @@ function setForm(data) {
     else if (key==='stampImage') { ++stampRevision; stampBusy=false; stampImage=v.stampImage; $('#stampFile').value=''; stampNotice(''); }
     else if (key==='stampSizeCm') { enabled.checked=!!v.stampSizeCm; size.value=v.stampSizeCm || 3; stampControls(); }
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
+    else if (key==='impression') { for(const b of fields.impression) b.checked=b.value===v[key]; $('#clearKind').hidden=!v[key]; }
     else fields[key].value=v[key];
   }
   updateNameFields();

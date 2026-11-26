@@ -34,7 +34,9 @@
         <div hidden><label for="postOffice"><span data-t="postOffice">郵便局名</span> <small data-t="officeHint">「郵便局」は省略できます</small></label><input id="postOffice" name="postOffice" type="text"></div>
         <div hidden><label for="smallName"><span data-t="小型印">小型印</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="smallName" name="smallName" rows="1"></textarea></div>
         <div hidden><label for="otherName"><span data-t="その他">その他</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="otherName" name="otherName" rows="1"></textarea></div>
-        <label for="impression" data-t="impression">押印の種類</label><select id="impression" name="impression"><option value="" data-t="blank">— 空欄 —</option></select>
+        <span class="label" id="impressionLabel" data-t="impression">押印の種類</span>
+        <div class="options" id="impressionGroup" role="radiogroup" aria-labelledby="impressionLabel"></div>
+        <button type="button" class="link" id="clearKind" data-t="clearKind" hidden>選択を解除</button>
       </fieldset>
       <fieldset><legend data-t="placement">03 · 押印位置・指示</legend>
         <label for="instructions" data-t="instructions">郵便局への指示</label><textarea id="instructions" name="instructions" rows="4" placeholder="例：切手の右下に押印してください。改行できます。"></textarea>
