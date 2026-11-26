@@ -10,7 +10,7 @@
 </header>
 <main>
   <section class="controls" aria-labelledby="formTitle">
-    <h2 id="formTitle" data-t="form">指示書の記入</h2><p class="hint intro" data-t="intro">すべて任意です。プレビューで実際の配置を確認できます。</p>
+    <h2 id="formTitle" data-t="form">指示書の記入</h2>
     <form id="form" autocomplete="off" novalidate>
       <fieldset><legend data-t="sample">左上の印影見本</legend>
         <label><input id="stampEnabled" type="checkbox"> <span data-t="enable">印影見本の枠を追加</span></label>
@@ -31,9 +31,8 @@
       <fieldset><legend data-t="postmark">02 · 日付印</legend>
         <span class="label" id="stampsLabel"><span data-t="names">日付印の名称</span> <small data-t="multi">複数選択可。選んだ項目に丸が付きます。</small></span>
         <div id="stampNames" class="options" role="group" aria-labelledby="stampsLabel"></div>
-        <div hidden><label for="postOffice"><span data-t="postOffice">郵便局名</span> <small data-t="officeHint">「郵便局」は省略できます</small></label><input id="postOffice" name="postOffice" type="text"></div>
-        <div hidden><label for="smallName"><span data-t="小型印">小型印</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="smallName" name="smallName" rows="1"></textarea></div>
-        <div hidden><label for="otherName"><span data-t="その他">その他</span> <small data-t="parentheses">括弧内の名称</small></label><textarea class="stamp-name" id="otherName" name="otherName" rows="1"></textarea></div>
+        <label for="postOffice"><span data-t="postOffice">郵便局名</span> <small data-t="officeHint">「郵便局」は省略できます</small></label><input id="postOffice" name="postOffice" type="text">
+        <label for="stampName"><span data-t="stampName">印名</span> <small data-t="stampNameHint">小型印・その他を選んだ場合は必須</small></label><textarea class="stamp-name" id="stampName" name="stampName" rows="1"></textarea>
         <span class="label" id="impressionLabel" data-t="impression">押印の種類</span>
         <div class="options" id="impressionGroup" role="radiogroup" aria-labelledby="impressionLabel"></div>
         <button type="button" class="link" id="clearKind" data-t="clearKind" hidden>選択を解除</button>

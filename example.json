@@ -2,8 +2,8 @@
   "name": "山田 花子",
   "phone": "03-0000-0000",
   "stampNames": ["小型印"],
-  "smallName": "切手展",
-  "otherName": "",
+  "postOffice": "見本郵便局",
+  "stampName": "切手展",
   "impression": "記念押印",
   "instructions": "切手の右下に、切手と台紙にまたがるように押印してください。\n余白には押印しないでください。",
   "diagram": ""

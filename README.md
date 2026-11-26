@@ -1,6 +1,6 @@
 # 電子押印指示書
 
-单页 A4 本地填表。网页预览和 PDF 共用原表版式和字段布局。所有字段均可省略；名称栏始终列出五种日戳，只有勾选项才画圈并显示已填写的备注。未经填写的原件在 `assets/original.pdf`。Node.js 20+，生成 PDF 不需要 Word、Python 或浏览器。
+网页预览和 PDF 共用原表版式。名称栏始终列出五种日戳，所选项会画圈。选择小型印或其他戳时，导出前需填写戳名；未选戳种也可以下载空表。原件在 `assets/original.pdf`。Node.js 20+，生成 PDF 不需要 Word、Python 或浏览器。
 
 ## 网页
 
@@ -29,8 +29,8 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 |---|---|
 | `name` / `phone` | 申请人姓名 / 日间联系电话；电话是字符串，可保留开头的 0 |
 | `stampNames` | 数组，可多选：`風景印`、`普通日付印（和文）`、`普通日付印（欧文）`、`小型印`、`その他` |
-| `smallName` / `otherName` | 勾选对应日戳才输出其名称，未填名称则不加括号。长戳名会使用整格宽度自动折行，行高和下方内容随之调整 |
-| `postOffice` | 风景戳、和文普通日戳、欧文普通日戳共用的邮局备注。填写局名或带「郵便局」的全称均可；留空不加局名括号 |
+| `stampName` | 常驻戳名，供小型印及其他戳共用。长名称会自动折行。仍可导入旧的 `smallName`、`otherName`；新字段优先 |
+| `postOffice` | 常驻邮局名。风景戳、和文及欧文普通日戳在所选项旁注明邮局；只求小型印或其他戳时，另列「取扱局」。可省略「郵便局」后缀 |
 | `impression` | `記念押印` 或 `引受消印`，留空则不圈选 |
 | `showExample` / `examplePosition` | 第 03 节的填写示例。默认开启、右下角（`corner`）；可选正右方（`right`）或正下方（`below`）。`showExample: false` 隐藏整栏并腾出书写空间 |
 | `instructions` | 底部大栏的自由说明；支持换行并自动折行 |
@@ -43,7 +43,7 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 ## URL 预填 / HTTP 导出
 
 ```
-http://127.0.0.1:4173/?name=山田花子&stampNames=小型印&smallName=切手展&impression=記念押印
+http://127.0.0.1:4173/?name=山田花子&stampNames=小型印&stampName=切手展&impression=記念押印
 http://127.0.0.1:4173/api/pdf?stampNames=風景印&stampNames=小型印
 ```
 

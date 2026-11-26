@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { normalize, stamps, officeStamps, kinds, diagramLimit } from './public/model.mjs';
+import { normalize, stamps, officeStamps, officeName, kinds, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
 
 const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url));
@@ -77,15 +77,19 @@ function flexibleNames(f, ops, size=10.5) {
     }
     lines.forEach((s,i)=>{if(i) newline(); run(s);});
   }
-  const office=f.postOffice.trim();
+  const office=officeName(f.postOffice);
   for (const stamp of stamps) {
     if(x>x0) run('・');
     const selected=f.stampNames.includes(stamp);
     run(stamp,selected);
     if(!selected) continue;
-    if(office && officeStamps.includes(stamp)) name(office.includes('郵便局')?office:`${office}郵便局`);
-    if(stamp==='小型印') name(f.smallName);
-    if(stamp==='その他') name(f.otherName);
+    if(officeStamps.includes(stamp)) name(office);
+    if(stamp==='小型印') name(f.stampName || f.smallName);
+    if(stamp==='その他') name(f.stampName || f.otherName);
+  }
+  // Keep the destination visible even on sheets that request only a pictorial postmark.
+  if(office && !f.stampNames.some(s=>officeStamps.includes(s))) {
+    newline(); for(const [i,s] of wrap(`取扱局：${office}`,size,right-x0).entries()) { if(i) newline(); run(s); }
   }
   const h=Math.max(oldEnd-top,(line+1)*leading+12), grow=h-(oldEnd-top);
   // With all three office-based stamps, a very long shared note prints three times.
@@ -175,7 +179,9 @@ export function layout(input) {
 }
 
 export async function renderPdf(input) {
-  const f = normalize(input), ops = layout(f);
+  const f = normalize(input);
+  if(!f.stampName && ((f.stampNames.includes('小型印') && !f.smallName) || (f.stampNames.includes('その他') && !f.otherName))) throw issue('needStampName');
+  const ops = layout(f);
   const doc = await PDFDocument.load(reflowBands, {updateMetadata:false});
   const originals=doc.getPages(), source=originals[0], H=source.getHeight();
   const page=doc.addPage([source.getWidth(),H]);

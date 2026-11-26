@@ -1,8 +1,9 @@
-import {normalize,fromQuery,stamps,officeStamps,kinds,keys,diagramLimit,bodyLimit} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,displayStampName,diagramLimit,bodyLimit} from './model.mjs';
 import {locales,msg,text,issue,problem} from './i18n.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 let diagram = '', revision = 0, timer, imageRevision = 0;
 let stampImage = '', stampRevision = 0, stampBusy = false;
+let legacyDetails=null;
 const enabled = $('#stampEnabled'), size = $('#stampSizeCm');
 let lang='ja';
 const storageKey='oshiin.language', notices=new Map();
@@ -29,14 +30,6 @@ for (const value of stamps) {
   const caption=document.createElement('span'); caption.dataset.t=value;
   label.append(box,caption); $('#stampNames').append(label);
 }
-function updateNameFields() {
-  const selected=new Set(Array.from(fields.stampNames).filter(box=>box.checked).map(box=>box.value));
-  for(const [field,active] of [[fields.postOffice,officeStamps.some(s=>selected.has(s))],[fields.smallName,selected.has('小型印')],[fields.otherName,selected.has('その他')]]) {
-    field.disabled=!active; field.parentElement.hidden=!active;
-  }
-  fitNameInputs();
-}
-$('#stampNames').addEventListener('input',updateNameFields);
 for (const value of kinds) {
   const box=document.createElement('input'), label=document.createElement('label'), caption=document.createElement('span');
   Object.assign(box,{type:'radio',name:'impression',value}); caption.dataset.t=value;
@@ -50,16 +43,21 @@ const status=(notice,error=false)=>announce('#status',notice,error);
 const stampNotice=(notice,error=false)=>announce('#stampMessage',notice,error);
 function setForm(data) {
   const v=normalize(data);
+  // An old form may name two different postmarks. Keep those associations until
+  // the user edits the new shared field, rather than printing both names twice.
+  legacyDetails=!v.stampName && v.smallName && v.otherName && v.smallName!==v.otherName
+    ? {stampName:'',smallName:v.smallName,otherName:v.otherName} : null;
   for (const key of keys) {
     if (key==='diagram') { diagram=v.diagram; ++imageRevision; $('#diagramFile').value=''; $('#removeImage').hidden=!diagram; }
     else if (key==='stampImage') { ++stampRevision; stampBusy=false; stampImage=v.stampImage; $('#stampFile').value=''; stampNotice(''); }
     else if (key==='stampSizeCm') { enabled.checked=!!v.stampSizeCm; size.value=v.stampSizeCm || 3; stampControls(); }
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
+    else if (key==='stampName') fields.stampName.value=displayStampName(v);
     else if (key==='impression') { for(const b of fields.impression) b.checked=b.value===v[key]; $('#clearKind').hidden=!v[key]; }
     else if (key==='showExample') { $('#showExample').checked=v[key]; $('#examplePosition').disabled=!v[key]; }
     else fields[key].value=v[key];
   }
-  updateNameFields();
+  fitNameInputs();
 }
 function fitNameInputs() {
   for(const el of document.querySelectorAll('.stamp-name:not(:disabled)')) {
@@ -70,7 +68,7 @@ window.addEventListener('resize',fitNameInputs);
 function values() {
   const data=new FormData($('#form'));
   if (enabled.checked && !size.validity.valid) throw issue('sizeRange');
-  return normalize({...Object.fromEntries(data),stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:$('#examplePosition').value,
+  return normalize({...Object.fromEntries(data),...legacyDetails,stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:$('#examplePosition').value,
     stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? size.value : ''});
 }
 async function post(path,form) {
@@ -116,7 +114,7 @@ function refresh() {
     catch(e) { if(id===revision) status(msg('previewFailed',problem(e)),true); }
   },90);
 }
-$('#form').addEventListener('input',e=>{if(e.target.matches('.stamp-name')) fitNameInputs(); if (e.target.type!=='file') refresh();});
+$('#form').addEventListener('input',e=>{if(e.target===fields.stampName){legacyDetails=null;fitNameInputs();} if (e.target.type!=='file') refresh();});
 enabled.oninput=()=>{ ++stampRevision; stampBusy=false; stampControls(); stampNotice(''); };
 $('#removeStamp').onclick=()=>{ ++stampRevision; stampBusy=false; stampImage=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
 $('#chooseStamp').onclick=()=>$('#stampFile').click();

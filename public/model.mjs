@@ -2,15 +2,24 @@ import {issue} from './i18n.mjs';
 export const officeStamps = ['風景印','普通日付印（和文）','普通日付印（欧文）'];
 export const stamps = [...officeStamps,'小型印','その他'];
 export const kinds = ['記念押印', '引受消印'];
-export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'smallName', 'otherName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition'];
+export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition'];
+export const inputKeys = [...keys,'smallName','otherName']; // legacy JSON, URL and CLI inputs
+export function officeName(value) {
+  const s=value.trim(); return !s || s.includes('郵便局') ? s : `${s}郵便局`;
+}
+export function displayStampName(f) {
+  if (f.stampName) return f.stampName;
+  const names=f.stampNames.filter(s=>!officeStamps.includes(s)).map(s=>s==='小型印'?f.smallName:f.otherName);
+  return [...new Set((names.some(Boolean)?names:[f.smallName,f.otherName]).filter(Boolean))].join('／');
+}
 export const diagramLimit = 3 * 1024 * 1024;
 export const bodyLimit = 8 * 1024 * 1024 + 64 * 1024;
 
 export function normalize(source = {}) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) throw issue('object');
-  for (const key of Object.keys(source)) if (!keys.includes(key)) throw issue('unknown',key);
+  for (const key of Object.keys(source)) if (!inputKeys.includes(key)) throw issue('unknown',key);
   const form = {};
-  for (const key of keys) {
+  for (const key of inputKeys) {
     let v = source[key] ?? '';
     if(key==='showExample') {
       if (![true,false,'','true','false'].includes(v)) throw issue('enum',key,'true / false');
@@ -37,7 +46,7 @@ export function normalize(source = {}) {
       if (v && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) throw issue('dataUrl',key);
     } else {
       v = v.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').normalize('NFC');
-      if (key === 'smallName' || key === 'otherName') v=v.replace(/\n/g,' ');
+      if (key === 'stampName' || key === 'smallName' || key === 'otherName') v=v.replace(/\n/g,' ').trim();
       if (key !== 'instructions' && v.includes('\n')) throw issue('oneLine',key);
       if (/[\u0000-\u0009\u000b-\u001f\u007f]/.test(v)) throw issue('control',key);
       if (v.length > (key === 'instructions' ? 5000 : 256)) throw issue('length',key);
@@ -52,7 +61,7 @@ export function fromQuery(params) {
   const obj = params.has('data') ? normalize(JSON.parse(params.get('data'))) : {};
   for (const key of new Set(params.keys())) {
     if (key === 'data') continue;
-    if (!keys.includes(key)) throw issue('unknown',key);
+    if (!inputKeys.includes(key)) throw issue('unknown',key);
     obj[key] = key === 'stampNames' ? params.getAll(key) : params.get(key);
   }
   return normalize(obj);

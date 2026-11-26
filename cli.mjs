@@ -1,14 +1,14 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
-import { keys, diagramLimit } from './public/model.mjs';
+import { keys, inputKeys, diagramLimit } from './public/model.mjs';
 import { renderPdf } from './render.mjs';
 import {locales,text,issue,problem} from './public/i18n.mjs';
 
 let lang='ja';
 try {
   const {values} = parseArgs({options:{
-    ...Object.fromEntries(keys.map(k=>[k,{type:'string',multiple:k==='stampNames'}])),
+    ...Object.fromEntries(inputKeys.map(k=>[k,{type:'string',multiple:k==='stampNames'}])),
     input:{type:'string',short:'i'},output:{type:'string',short:'o'},help:{type:'boolean',short:'h'},lang:{type:'string',default:'ja'}
   }});
   if (!locales.includes(values.lang)) throw issue('enum','--lang',locales.join(' / '));

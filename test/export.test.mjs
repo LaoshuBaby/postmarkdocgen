@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { PDFDocument } from 'pdf-lib';
 import { createServer } from '../server.mjs';
-import { layout } from '../render.mjs';
+import { layout, renderPdf } from '../render.mjs';
 
 test('blank and filled forms retain A4; prefill and JSON produce identical one-page output', async t => {
   const app = createServer(); app.listen(0, '127.0.0.1'); await once(app, 'listening');
@@ -52,7 +52,7 @@ const plainChoices='風景印・普通日付印（和文）・普通日付印（
 test('scenic postmarks use the optional post office without duplicating its suffix',()=>{
   for(const postOffice of ['見本','見本郵便局']) assert.equal(printedText({stampNames:['風景印'],postOffice}),plainChoices.replace('風景印','風景印（見本郵便局）'));
   assert.equal(printedText({stampNames:['風景印'],postOffice:'　'}),plainChoices);
-  assert.equal(printedText({stampNames:['小型印'],postOffice:'見本'}),plainChoices);
+  assert.equal(printedText({stampNames:['小型印'],postOffice:'見本'}),plainChoices+'取扱局：見本郵便局');
 });
 test('all five labels stay on the sheet; only selected labels are circled and annotated',()=>{
   assert.equal(printedText({smallName:'以前の入力'}),plainChoices);
@@ -74,4 +74,11 @@ test('both standard date stamps follow the scenic stamp and share its office ann
   assert.equal(printedText({stampNames:[roman]}),plainChoices);
   const ops=layout({stampNames,postOffice:'浜'.repeat(256),smallName:'山'.repeat(256),otherName:'森'.repeat(256),stampSizeCm:4.5});
   assert.ok(ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
+});
+
+test('a pictorial-only request identifies both office and postmark; only named types require a name on export',async()=>{
+  const f={postOffice:'見本',stampNames:['小型印']};
+  assert.equal(printedText({...f,stampName:'花まつり'}),plainChoices.replace('小型印','小型印（花まつり）')+'取扱局：見本郵便局');
+  await assert.rejects(renderPdf(f),e=>e.notice?.key==='needStampName');
+  await assert.rejects(renderPdf({stampNames:['その他'],stampName:'　'}),e=>e.notice?.key==='needStampName');
 });

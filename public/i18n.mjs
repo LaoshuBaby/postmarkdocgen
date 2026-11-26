@@ -14,6 +14,7 @@ const strings = {
   postmark:['02 · 日付印','02 · 日戳','02 · Postmark'], names:['日付印の名称','日戳名称','Postmark type'], multi:['複数選択可。選んだ項目に丸が付きます。','可多选，选中项会画圈。','Select one or more to circle on the form.'],
   '風景印':['風景印','风景戳','Scenic postmark'], '小型印':['小型印','小型纪念戳','Special pictorial postmark'],
   postOffice:['郵便局名','邮局名称','Post office name'], officeHint:['「郵便局」は省略できます','可省略「郵便局」后缀','The suffix 郵便局 is optional'],
+  stampName:['印名','戳名','Postmark name'], stampNameHint:['小型印・その他を選んだ場合は必須','选择小型戳或其他戳时必填','Required for pictorial or other postmarks'], needStampName:['小型印・その他を指定する場合は印名を入力してください。','选择小型戳或其他戳时，请填写戳名。','Enter a name for the selected pictorial or other postmark.'],
   '普通日付印（和文）':['普通日付印（和文）','普通日戳（和文）','Standard date stamp (Japanese)'],
   '普通日付印（欧文）':['普通日付印（欧文）','普通日戳（欧文）','Standard date stamp (Roman letters)'], 'その他':['その他','其他','Other'],
   parentheses:['括弧内の名称','括号内名称','Name in parentheses'], impression:['押印の種類','盖戳方式','Purpose'], blank:['— 空欄 —','— 留空 —','— Leave blank —'],
