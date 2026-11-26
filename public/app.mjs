@@ -20,6 +20,11 @@ function applyLanguage() {
   for (const [id,notice] of notices) $(id).textContent=text(lang,notice);
 }
 for(const btn of document.querySelectorAll('#language button')) btn.onclick=()=>{ lang=btn.value; applyLanguage(); try {localStorage.setItem(storageKey,lang);} catch {} };
+function about(open) { $('#aboutPanel').hidden=!open; $('#aboutToggle').setAttribute('aria-expanded',String(open)); }
+$('#aboutToggle').onclick=()=>about($('#aboutPanel').hidden);
+$('#aboutClose').onclick=()=>{about(false);$('#aboutToggle').focus();};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#aboutPanel').hidden) $('#aboutClose').click();});
+document.addEventListener('click',e=>{if(!$('#aboutPanel').hidden&&!$('#about').contains(e.target)) about(false);});
 function stampControls() {
   $('#stampTools').hidden=!enabled.checked; size.disabled=!enabled.checked;
   $('#removeStamp').hidden=!stampImage;

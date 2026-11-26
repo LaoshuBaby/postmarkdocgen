@@ -2,11 +2,14 @@
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-t="title">電子押印指示書</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.mjs"></script></head>
 <body>
 <header class="mast"><div><span class="seal" lang="ja" aria-hidden="true">印</span><h1 data-t="title">電子押印指示書</h1></div>
-  <div id="language" role="group" aria-label="言語">
+  <div class="header-tools"><div id="language" role="group" aria-label="言語">
     <button type="button" value="ja" lang="ja" aria-pressed="true">日本語</button>
     <button type="button" value="zh" lang="zh-CN" aria-pressed="false">中文</button>
     <button type="button" value="en" lang="en" aria-pressed="false">English</button>
   </div>
+  <div id="about"><button type="button" id="aboutToggle" aria-controls="aboutPanel" aria-expanded="false"><span aria-hidden="true">?</span><span class="sr-only" data-t="about">このサイトについて</span></button>
+    <aside id="aboutPanel" hidden><button type="button" id="aboutClose"><span aria-hidden="true">×</span><span class="sr-only" data-t="closePanel">閉じる</span></button><p><span data-t="contact">連絡先</span><br><a href="mailto:laoshubaby@protonmail.com">laoshubaby@protonmail.com</a></p><p data-t="nonCommercial">商用利用禁止</p></aside>
+  </div></div>
 </header>
 <main>
   <section class="controls" aria-labelledby="formTitle">
