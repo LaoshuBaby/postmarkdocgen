@@ -8,3 +8,4 @@ main{display:grid;grid-template-columns:minmax(310px,370px) minmax(0,1fr);max-wi
 textarea.stamp-name{display:block;min-height:0;resize:none;overflow:hidden;overflow-wrap:anywhere}
 #impressionGroup input[type=radio]{width:auto;margin:0;padding:0;accent-color:#38574a}
 #scenicImport{margin-top:20px}#loadScenic{margin-top:8px}#scenicStatus{font-size:13px;color:#305b43;margin-top:5px}#scenicStatus.error{color:#992f26}
+.url-hint{font-size:12px;color:var(--quiet);margin:3px 0 6px}.url-hint summary{cursor:pointer}.url-hint code{overflow-wrap:anywhere}

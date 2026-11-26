@@ -2,6 +2,7 @@
 // are independent of the language used to describe them.
 export const locales = ['ja','zh','en'];
 const strings = {
+  linkFormat:['URL の形式','链接格式','URL format'],
   scenicImport:['日本郵便の風景印を取り込む','从日本邮政导入风景戳','Import a Japan Post scenic postmark'],
   scenicLink:['風景印の詳細ページ URL','风景印详情页链接','Scenic postmark page URL'], scenicButton:['郵便局名と印影を取り込む','导入邮局名和戳样','Import office and postmark image'],
   scenicLoading:['日本郵便から読み込み中…','正在从日本邮政读取…','Reading from Japan Post…'], scenicDone:['{0}の風景印を取り込みました。','已导入{0}的风景戳。','Imported the scenic postmark for {0}.'],

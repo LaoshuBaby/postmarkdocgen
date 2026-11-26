@@ -4,6 +4,7 @@ export const stamps = [...officeStamps,'小型印','その他'];
 export const kinds = ['記念押印', '引受消印'];
 export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition'];
 export const inputKeys = [...keys,'smallName','otherName']; // legacy JSON, URL and CLI inputs
+export const sourceKeys = [...inputKeys,'scenicUrl'];
 export function officeName(value) {
   const s=value.trim(); return !s || s.includes('郵便局') ? s : `${s}郵便局`;
 }
@@ -73,11 +74,12 @@ export function normalize(source = {}) {
 }
 
 export function fromQuery(params) {
-  const obj = params.has('data') ? normalize(JSON.parse(params.get('data'))) : {};
+  const obj = params.has('data') ? JSON.parse(params.get('data')) : {};
+  if(!obj || typeof obj!=='object' || Array.isArray(obj)) throw issue('object');
   for (const key of new Set(params.keys())) {
     if (key === 'data') continue;
-    if (!inputKeys.includes(key)) throw issue('unknown',key);
+    if (!sourceKeys.includes(key)) throw issue('unknown',key);
     obj[key] = key === 'stampNames' ? params.getAll(key) : params.get(key);
   }
-  return normalize(obj);
+  return obj; // Resolve import-only parameters before applying form defaults.
 }

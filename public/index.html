@@ -50,6 +50,7 @@
     <form id="scenicImport" autocomplete="off">
       <fieldset><legend data-t="scenicImport">日本郵便の風景印を取り込む</legend>
         <label for="scenicUrl" data-t="scenicLink">風景印の詳細ページ URL</label>
+        <details class="url-hint"><summary><span aria-hidden="true">(!)</span> <span data-t="linkFormat">URL の形式</span></summary><code>https://www.post.japanpost.jp/enjoy/culture/stamp/fuke/detail.php?id={id}</code></details>
         <input type="url" id="scenicUrl" required spellcheck="false" placeholder="https://www.post.japanpost.jp/…">
         <button type="submit" id="loadScenic" data-t="scenicButton">郵便局名と印影を取り込む</button>
         <div id="scenicStatus" role="status" aria-live="polite"></div>

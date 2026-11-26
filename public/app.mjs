@@ -175,8 +175,17 @@ $('#diagramFile').onchange=async e=>{
   } catch(err){if(id===imageRevision) { e.target.value=''; status(problem(err),true); }}
 };
 $('#import').onclick=()=>$('#jsonFile').click();
+async function importForm(raw) {
+  let f=raw;
+  if(raw?.scenicUrl) {
+    $('#form').inert=true; $('#scenicImport').inert=true; status('scenicLoading');
+    try { f=await (await post('/api/resolve',raw)).json(); }
+    finally { $('#form').inert=false; $('#scenicImport').inert=false; }
+  }
+  setForm(f); $('#scenicUrl').value=raw?.scenicUrl||''; refresh();
+}
 $('#jsonFile').onchange=async e=>{
-  try { const file=e.target.files[0]; if(!file) return; if(file.size>bodyLimit) throw issue('jsonSize'); setForm(JSON.parse((await file.text()).replace(/^\uFEFF/,''))); refresh(); }
+  try { const file=e.target.files[0]; if(!file) return; if(file.size>bodyLimit) throw issue('jsonSize'); await importForm(JSON.parse((await file.text()).replace(/^\uFEFF/,''))); }
   catch(err){status(msg('importFailed',problem(err)),true);} finally{e.target.value='';}
 };
 $('#form').onsubmit=async e=>{
@@ -184,4 +193,4 @@ $('#form').onsubmit=async e=>{
   try { const f=values(), blob=await (await post('/api/pdf',f)).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=pdfFilename(f);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
   catch(err){status(msg('pdfFailed',problem(err)),true);} finally{btn.disabled=false;}
 };
-try { setForm(fromQuery(new URLSearchParams(location.hash.slice(1) || location.search))); refresh(); } catch(e){status(msg('queryFailed',problem(e)),true);}
+try { await importForm(fromQuery(new URLSearchParams(location.hash.slice(1) || location.search))); } catch(e){status(msg('queryFailed',problem(e)),true);}

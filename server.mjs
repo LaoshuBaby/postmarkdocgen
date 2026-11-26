@@ -3,7 +3,8 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { layout, renderPdf } from './render.mjs';
-import { fromQuery, normalize, pdfFilename, bodyLimit } from './public/model.mjs';
+import { fromQuery, pdfFilename, bodyLimit } from './public/model.mjs';
+import {resolveForm} from './imports.mjs';
 import {locales,msg,text,problem} from './public/i18n.mjs';
 import {importScenic} from './scenic.mjs';
 
@@ -42,7 +43,8 @@ export function createServer() {
       }
       const pdf = pathname === '/api/pdf';
       const scenic=pathname==='/api/import-scenic';
-      if (!pdf && !scenic && pathname !== '/api/layout') return fail(404,'notFound');
+      const resolve=pathname==='/api/resolve';
+      if (!pdf && !scenic && !resolve && pathname !== '/api/layout') return fail(404,'notFound');
       let input;
       if (req.method === 'POST') {
         if (req.headers['content-type']?.split(';')[0] !== 'application/json') return fail(415,'contentType');
@@ -52,10 +54,10 @@ export function createServer() {
       } else if (pdf && req.method === 'GET') input = fromQuery(searchParams);
       else return fail(405,'method');
       if (pdf) {
-        const f=normalize(input), bytes=await renderPdf(f);
+        const f=await resolveForm(input), bytes=await renderPdf(f);
         const filename=encodeURIComponent(pdfFilename(f)).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
         res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="oshiin.pdf"; filename*=UTF-8''${filename}`}); res.end(bytes);
-      } else { const result=scenic?await importScenic(input?.url):layout(input); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(result)); }
+      } else { const result=scenic?await importScenic(input?.url):resolve?await resolveForm(input):layout(await resolveForm(input)); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(result)); }
     } catch (e) { fail(400, problem(e)); }
   });
 }

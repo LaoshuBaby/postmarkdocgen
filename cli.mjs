@@ -1,20 +1,21 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
-import { keys, inputKeys, normalize, pdfFilename, diagramLimit } from './public/model.mjs';
+import { keys, sourceKeys, pdfFilename, diagramLimit } from './public/model.mjs';
+import {resolveForm} from './imports.mjs';
 import { renderPdf } from './render.mjs';
 import {locales,text,issue,problem} from './public/i18n.mjs';
 
 let lang='ja';
 try {
   const {values} = parseArgs({options:{
-    ...Object.fromEntries(inputKeys.map(k=>[k,{type:'string',multiple:k==='stampNames'}])),
+    ...Object.fromEntries(sourceKeys.map(k=>[k,{type:'string',multiple:k==='stampNames'}])),
     input:{type:'string',short:'i'},output:{type:'string',short:'o'},help:{type:'boolean',short:'h'},lang:{type:'string',default:'ja'}
   }});
   if (!locales.includes(values.lang)) throw issue('enum','--lang',locales.join(' / '));
   lang=values.lang;
   if (values.help) console.log(`node cli.mjs [--input form.json] [--output form.pdf] [--lang ja|zh|en]
-${text(lang,'cliFields')} ${keys.map(k=>'--'+k).join(' ')}
+${text(lang,'cliFields')} ${[...keys,'scenicUrl'].map(k=>'--'+k).join(' ')}
 ${text(lang,'cliUsage')}`);
   else {
     const {input,output,help,lang:_,...overrides} = values;
@@ -25,7 +26,7 @@ ${text(lang,'cliUsage')}`);
       if (bytes.length > diagramLimit) throw issue('imageSize');
       overrides[key] = `data:image/${bytes[0]===0x89?'png':'jpeg'};base64,${bytes.toString('base64')}`;
     }
-    const f=normalize({...base,...overrides}), bytes=await renderPdf(f);
+    const f=await resolveForm({...base,...overrides}), bytes=await renderPdf(f);
     let target=output??pdfFilename(f);
     if(output!==undefined) await writeFile(target,bytes);
     else {
