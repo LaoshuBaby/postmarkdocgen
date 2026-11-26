@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
-import { normalize, officeStamps, kinds, diagramLimit } from './public/model.mjs';
+import { normalize, stamps, officeStamps, kinds, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
 
 const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url));
@@ -77,9 +77,11 @@ function flexibleNames(f, ops, size=10.5) {
     lines.forEach((s,i)=>{if(i) newline(); run(s);});
   }
   const office=f.postOffice.trim();
-  for (const [i,stamp] of f.stampNames.entries()) {
-    if(i) newline();
-    run(stamp,true);
+  for (const stamp of stamps) {
+    if(x>x0) x+=size; // leave a gap between choices; run() wraps whole labels
+    const selected=f.stampNames.includes(stamp);
+    run(stamp,selected);
+    if(!selected) continue;
     if(office && officeStamps.includes(stamp)) name(office.includes('郵便局')?office:`${office}郵便局`);
     if(stamp==='小型印') name(f.smallName);
     if(stamp==='その他') name(f.otherName);

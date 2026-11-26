@@ -36,7 +36,7 @@ test('official postmark names reflow at normal type size, without losing text or
   for(const n of [64,128,256].map(generatedName)) {
     const ops=layout({smallName:n,otherName:n,stampNames:['小型印','その他'],impression:'記念押印',instructions:'備考',stampSizeCm:4.5});
     const runs=ops.filter(o=>o.type==='text' && o.text!=='備考');
-    assert.equal(runs.map(o=>o.text).join(''),`小型印（${n}）その他（${n}）`);
+    assert.equal(runs.map(o=>o.text).join(''),`風景印普通日付印（和文）普通日付印（欧文）小型印（${n}）その他（${n}）`);
     assert.ok(runs.every(o=>o.size===10.5 && o.x>=211 && o.x+o.w<=532.001));
     const rings=ops.filter(o=>o.type==='ellipse'); assert.equal(rings.length,3);
     assert.ok(runs.at(-1).y < rings.at(-1).cy && ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
@@ -48,21 +48,30 @@ test('fixed writing area rejects overflowing instructions instead of truncating 
 });
 
 const printedText=f=>layout(f).filter(o=>o.type==='text').map(o=>o.text).join('');
+const plainChoices='風景印普通日付印（和文）普通日付印（欧文）小型印その他';
 test('scenic postmarks use the optional post office without duplicating its suffix',()=>{
-  for(const postOffice of ['見本','見本郵便局']) assert.equal(printedText({stampNames:['風景印'],postOffice}),'風景印（見本郵便局）');
-  assert.equal(printedText({stampNames:['風景印'],postOffice:'　'}),'風景印');
-  assert.equal(printedText({stampNames:['小型印'],postOffice:'見本'}),'小型印');
+  for(const postOffice of ['見本','見本郵便局']) assert.equal(printedText({stampNames:['風景印'],postOffice}),plainChoices.replace('風景印','風景印（見本郵便局）'));
+  assert.equal(printedText({stampNames:['風景印'],postOffice:'　'}),plainChoices);
+  assert.equal(printedText({stampNames:['小型印'],postOffice:'見本'}),plainChoices);
 });
-test('only requested postmarks are printed and blank details have no parentheses',()=>{
-  assert.equal(printedText({smallName:'以前の入力'}),'');
-  assert.equal(printedText({stampNames:['その他','小型印'],smallName:'　 ',otherName:'見本'}),'小型印その他（見本）');
+test('all five labels stay on the sheet; only selected labels are circled and annotated',()=>{
+  assert.equal(printedText({smallName:'以前の入力'}),plainChoices);
+  assert.equal(layout({}).filter(o=>o.type==='ellipse').length,0);
+  const f={stampNames:['その他','小型印'],smallName:'　 ',otherName:'見本'};
+  assert.equal(printedText(f),plainChoices+'（見本）');
+  const ops=layout(f), rings=ops.filter(o=>o.type==='ellipse');
+  assert.equal(rings.length,2);
+  for(const label of f.stampNames) {
+    const run=ops.find(o=>o.type==='text' && o.text===label);
+    assert.ok(rings.some(r=>Math.abs(r.cx-run.x-run.w/2)<0.001 && Math.abs(r.cy-run.y)<r.ry));
+  }
 });
 
 test('both standard date stamps follow the scenic stamp and share its office annotation',()=>{
   const scenic='風景印', jp='普通日付印（和文）', roman='普通日付印（欧文）';
   const stampNames=['その他',roman,'小型印',jp,scenic];
   assert.equal(printedText({stampNames,postOffice:'見本'}),`${scenic}（見本郵便局）${jp}（見本郵便局）${roman}（見本郵便局）小型印その他`);
-  assert.equal(printedText({stampNames:[roman]}),roman);
+  assert.equal(printedText({stampNames:[roman]}),plainChoices);
   const ops=layout({stampNames,postOffice:'浜'.repeat(256),smallName:'山'.repeat(256),otherName:'森'.repeat(256),stampSizeCm:4.5});
   assert.ok(ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
 });
