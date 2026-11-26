@@ -1,44 +1,44 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>電子押印指示書</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.mjs"></script></head>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title data-t="title">電子押印指示書</title><link rel="stylesheet" href="/style.css"><script type="module" src="/app.mjs"></script></head>
 <body>
-<header class="mast"><div><span class="seal" aria-hidden="true">印</span><h1 lang="ja">電子押印指示書</h1></div><span class="badge">本地填表</span></header>
+<header class="mast"><div><span class="seal" aria-hidden="true">印</span><h1 data-t="title">電子押印指示書</h1></div><label class="language"><span data-t="language">言語</span> <select id="language"><option value="ja" lang="ja">日本語</option><option value="zh" lang="zh-CN">中文</option><option value="en" lang="en">English</option></select></label></header>
 <main>
-  <section class="controls" aria-label="填写表单">
-    <p class="eyebrow">FORM / 01</p><h2>填写指示书</h2><p class="hint intro">所有项目均可留空。右侧预览保留原件版式。</p>
-    <form id="form" autocomplete="off">
-      <fieldset><legend>左上角戳样</legend>
-        <label><input id="stampEnabled" type="checkbox"> 添加戳样识别框</label>
+  <section class="controls" aria-labelledby="formTitle">
+    <p class="eyebrow">FORM / 01</p><h2 id="formTitle" data-t="form">指示書の記入</h2><p class="hint intro" data-t="intro">すべて任意です。プレビューで実際の配置を確認できます。</p>
+    <form id="form" autocomplete="off" novalidate>
+      <fieldset><legend data-t="sample">左上の印影見本</legend>
+        <label><input id="stampEnabled" type="checkbox"> <span data-t="enable">印影見本の枠を追加</span></label>
         <div id="stampTools" hidden>
-          <label for="stampSizeCm">正方形边长（cm） <small>2–4.5</small></label>
+          <label for="stampSizeCm"><span data-t="size">枠の一辺（cm）</span> <small>2–4.5</small></label>
           <input id="stampSizeCm" type="number" min="2" max="4.5" step="any" value="3" required disabled>
-          <label for="stampFile">戳样图片 <small>等比居中，四周留白</small></label>
-          <input id="stampFile" type="file" accept="image/png,image/jpeg,image/webp">
-          <div class="actions"><button type="button" id="pasteStamp">从剪贴板粘贴</button><button type="button" id="removeStamp" hidden>移除图片</button></div>
+          <span class="label"><span data-t="image">印影の画像</span> <small data-t="fit">縦横比を保って中央に配置</small></span>
+          <input id="stampFile" type="file" hidden accept="image/png,image/jpeg,image/webp">
+          <div class="actions"><button type="button" id="chooseStamp" data-t="choose">画像を選択</button><button type="button" id="pasteStamp" data-t="paste">クリップボードから貼り付け</button><button type="button" id="removeStamp" data-t="remove" hidden>画像を取り除く</button></div>
         </div>
-        <small>复制图片后，可直接按 Ctrl+V（Mac：⌘V）。</small>
+        <small data-t="pasteHint">コピーした画像は Ctrl+V（Mac：⌘V）でも貼り付けられます。</small>
         <div id="stampMessage" role="status" aria-live="polite"></div>
       </fieldset>
-      <fieldset><legend>01 · 申请人</legend>
-        <label for="name">申请人姓名</label><input id="name" name="name" type="text">
-        <label for="phone">日间联系电话</label><input id="phone" name="phone" type="tel">
+      <fieldset><legend data-t="applicant">01 · 申込者</legend>
+        <label for="name" data-t="name">お申込者氏名</label><input id="name" name="name" type="text">
+        <label for="phone" data-t="phone">日中連絡可能な電話番号</label><input id="phone" name="phone" type="tel">
       </fieldset>
-      <fieldset><legend>02 · 日付印</legend>
-        <span class="label" id="stampsLabel">日付印名称 <small>可多选，选中项画圈</small></span>
-        <div id="stampNames" class="options" role="group" aria-labelledby="stampsLabel" lang="ja"></div>
-        <label for="smallName">小型印 <small>括号内名称</small></label><input id="smallName" name="smallName">
-        <label for="otherName">その他 <small>括号内名称</small></label><input id="otherName" name="otherName">
-        <label for="impression">押印种类</label><select id="impression" name="impression" lang="ja"><option value="">— 留空 —</option></select>
+      <fieldset><legend data-t="postmark">02 · 日付印</legend>
+        <span class="label" id="stampsLabel"><span data-t="names">日付印の名称</span> <small data-t="multi">複数選択可。選んだ項目に丸が付きます。</small></span>
+        <div id="stampNames" class="options" role="group" aria-labelledby="stampsLabel"></div>
+        <label for="smallName"><span data-t="小型印">小型印</span> <small data-t="parentheses">括弧内の名称</small></label><input id="smallName" name="smallName">
+        <label for="otherName"><span data-t="その他">その他</span> <small data-t="parentheses">括弧内の名称</small></label><input id="otherName" name="otherName">
+        <label for="impression" data-t="impression">押印の種類</label><select id="impression" name="impression"><option value="" data-t="blank">— 空欄 —</option></select>
       </fieldset>
-      <fieldset><legend>03 · 押印位置及说明</legend>
-        <label for="instructions">给邮局的说明</label><textarea id="instructions" name="instructions" rows="4" placeholder="可换行，例如：切手の右下に押印してください。"></textarea>
-        <label for="diagramFile">位置示意图 <small>PNG / JPEG，最多 3 MiB</small></label>
-        <input type="file" id="diagramFile" accept="image/png,image/jpeg"><button hidden class="link" type="button" id="removeImage">移除位置图</button>
+      <fieldset><legend data-t="placement">03 · 押印位置・指示</legend>
+        <label for="instructions" data-t="instructions">郵便局への指示</label><textarea id="instructions" name="instructions" rows="4" placeholder="例：切手の右下に押印してください。改行できます。"></textarea>
+        <span class="label"><span data-t="diagram">押印位置の図</span> <small data-t="diagramHint">PNG / JPEG、3 MiB まで</small></span>
+        <button type="button" id="chooseDiagram" data-t="choose">画像を選択</button><input type="file" hidden id="diagramFile" accept="image/png,image/jpeg"><button hidden class="link" type="button" id="removeImage" data-t="removeDiagram">位置図を取り除く</button>
       </fieldset>
-      <div class="actions"><button class="primary" type="submit" id="pdf">保存为 PDF</button><button type="button" id="import">导入 JSON</button><input type="file" hidden id="jsonFile" accept=".json,application/json"></div>
+      <div class="actions"><button class="primary" type="submit" id="pdf" data-t="save">PDF を保存</button><button type="button" id="import" data-t="import">JSON を読み込む</button><input type="file" hidden id="jsonFile" accept=".json,application/json"></div>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
   </section>
-  <section class="viewer" aria-labelledby="previewTitle"><div class="viewerbar"><h2 id="previewTitle">原件预览</h2><span>A4 &nbsp; / &nbsp; 1 页</span></div>
-    <svg id="paper" lang="ja" role="img" aria-label="押印指示書填表预览" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"><image id="template" href="/original.svg" width="595.32" height="841.92"/><g id="overlay"></g></svg>
+  <section class="viewer" aria-labelledby="previewTitle"><div class="viewerbar"><h2 id="previewTitle" data-t="preview">原本プレビュー</h2><span data-t="page">A4 / 1 ページ</span></div>
+    <svg id="paper" role="img" aria-label="記入済み押印指示書のプレビュー" viewBox="0 0 595.32 841.92" xmlns="http://www.w3.org/2000/svg"><image id="template" href="/original.svg" width="595.32" height="841.92"/><g id="overlay" lang="ja"></g></svg>
   </section>
 </main></body></html>

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { normalize, stamps, kinds, diagramLimit } from './public/model.mjs';
+import {issue,msg} from './public/i18n.mjs';
 
 const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url));
 const original = asset('original.pdf');
@@ -15,7 +16,7 @@ const black = rgb(0, 0, 0);
 function advance(c) {
   if (!widths.has(c)) {
     const glyph = face.glyphForCodePoint(c.codePointAt(0));
-    if (!glyph.id) throw Error(`表单字体没有「${c}」字形，请换用其他字符，或在位置图中提供。`);
+    if (!glyph.id) throw issue('glyph',c);
     widths.set(c, glyph.advanceWidth / face.unitsPerEm);
   }
   return widths.get(c);
@@ -39,12 +40,12 @@ function wrap(value, size, maxWidth) {
 function imageData(url) {
   const comma = url.indexOf(','), png = url.startsWith('data:image/png;');
   const buf = Buffer.from(url.slice(comma + 1), 'base64');
-  if (!buf.length || buf.length > diagramLimit) throw Error('每张图片不能超过 3 MiB。');
+  if (!buf.length || buf.length > diagramLimit) throw issue('imageSize');
   if (png) {
-    if (buf.length < 33 || buf.readBigUInt64BE() !== 0x89504e470d0a1a0an || buf.toString('ascii', 12, 16) !== 'IHDR') throw Error('PNG 文件损坏或格式不符。');
+    if (buf.length < 33 || buf.readBigUInt64BE() !== 0x89504e470d0a1a0an || buf.toString('ascii', 12, 16) !== 'IHDR') throw issue('corrupt','PNG');
     const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
-    if (!w || !h || w * h > 16000000) throw Error('PNG 像素数需在 1 至 1600 万之间。');
-  } else if (buf.length < 4 || buf.readUInt16BE(0) !== 0xffd8) throw Error('JPEG 文件损坏或格式不符。');
+    if (!w || !h || w * h > 16000000) throw issue('pixels');
+  } else if (buf.length < 4 || buf.readUInt16BE(0) !== 0xffd8) throw issue('corrupt','JPEG');
   return { buf, png };
 }
 
@@ -53,14 +54,14 @@ export function layout(input) {
   function text(value, x, y, box, preferred, centered, label) {
     if (!value) return;
     const units = width(value), size = Math.min(preferred, box / (units || 1));
-    if (size < 6) throw Error(`${label}太长，无法在原件栏宽内清晰显示，请缩短。`);
+    if (size < 6) throw issue('width',msg(label));
     const w = units * size;
     ops.push({ type:'text', text:value, x:x + (centered ? (box - w) / 2 : 0), y, size, w });
   }
-  text(f.name, 212, 143, 318, 12, false, '姓名');
-  text(f.phone, 212, 170.4, 318, 12, false, '电话');
-  text(f.smallName, 300, 204.5, 96, 10.5, true, '小型印名称');
-  text(f.otherName, 256, 220.34, 118, 10.5, true, '其他日付印名称');
+  text(f.name, 212, 143, 318, 12, false, 'name');
+  text(f.phone, 212, 170.4, 318, 12, false, 'phone');
+  text(f.smallName, 300, 204.5, 96, 10.5, true, '小型印');
+  text(f.otherName, 256, 220.34, 118, 10.5, true, 'その他');
   const ring = ([cx,cy,rx,ry]) => ops.push({type:'ellipse',cx,cy,rx,ry});
   const stampRings = [[227.6,200.2,19.1,7.7],[271.6,200.2,19.1,7.7],[461.4,200.2,49.1,7.7],[227.6,216.1,19.1,7.7]];
   for (const s of f.stampNames) ring(stampRings[stamps.indexOf(s)]);
@@ -74,7 +75,7 @@ export function layout(input) {
       lines = wrap(f.instructions, size, 463); leading = size * 1.48;
       if (lines.length * leading <= available) break;
     }
-    if (size < 8) throw Error('押印说明放不下，请缩短文字或减少空行。');
+    if (size < 8) throw issue('overflow');
     for (const line of lines) {
       if (line) ops.push({type:'text',text:line,x:65.5,y:nextY+size,size,w:width(line)*size});
       nextY += leading;
@@ -117,7 +118,7 @@ export async function renderPdf(input) {
       const {buf,png} = imageData(f[o.source]);
       let img;
       try { img = png ? await doc.embedPng(buf) : await doc.embedJpg(Uint8Array.from(buf)); }
-      catch { throw Error('图片解析失败，请重新保存为 PNG 或 JPEG。'); }
+      catch { throw issue('decode'); }
       const {width,height} = img.scaleToFit(o.w,o.h);
       page.drawImage(img,{x:o.x+(o.w-width)/2,y:H-o.y-(o.h+height)/2,width,height});
     }

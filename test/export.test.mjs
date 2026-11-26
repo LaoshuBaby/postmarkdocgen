@@ -29,7 +29,7 @@ test('blank download is the actual source; prefill and JSON produce identical on
 });
 
 test('fixed printable area rejects overflowing content instead of truncating it',()=>{
-  assert.throws(()=>layout({smallName:'印'.repeat(40)}),/栏宽/);
-  assert.throws(()=>layout({instructions:'切手\n'.repeat(80)}),/放不下/);
+  assert.throws(()=>layout({smallName:'印'.repeat(40)}),e=>e.notice?.key==='width');
+  assert.throws(()=>layout({instructions:'切手\n'.repeat(80)}),e=>e.notice?.key==='overflow');
   assert.deepEqual(layout({name:null,stampNames:[],instructions:''}),[]);
 });

@@ -1,8 +1,23 @@
 import {normalize,fromQuery,stamps,kinds,keys,diagramLimit,bodyLimit} from './model.mjs';
+import {locales,msg,text,issue,problem} from './i18n.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 let diagram = '', revision = 0, timer, imageRevision = 0;
 let stampImage = '', stampRevision = 0, stampBusy = false;
 const enabled = $('#stampEnabled'), size = $('#stampSizeCm');
+let lang='ja';
+const storageKey='oshiin.language', notices=new Map();
+try { const saved=localStorage.getItem(storageKey); if(locales.includes(saved)) lang=saved; } catch {}
+function announce(id,notice,error=false) {
+  notices.set(id,notice); $(id).textContent=text(lang,notice); $(id).classList.toggle('error',error);
+}
+function applyLanguage() {
+  document.documentElement.lang=lang==='zh'?'zh-CN':lang;
+  $('#language').value=lang;
+  for(const node of document.querySelectorAll('[data-t]')) node.textContent=text(lang,node.dataset.t);
+  $('#instructions').placeholder=text(lang,'placeholder'); $('#paper').setAttribute('aria-label',text(lang,'previewAria'));
+  for (const [id,notice] of notices) $(id).textContent=text(lang,notice);
+}
+$('#language').onchange=e=>{ lang=e.target.value; applyLanguage(); try {localStorage.setItem(storageKey,lang);} catch {} };
 function stampControls() {
   $('#stampTools').hidden=!enabled.checked; size.disabled=!enabled.checked;
   $('#removeStamp').hidden=!stampImage;
@@ -10,15 +25,18 @@ function stampControls() {
 for (const value of stamps) {
   const box = document.createElement('input'), label = document.createElement('label');
   Object.assign(box,{type:'checkbox',name:'stampNames',value});
-  label.append(box,value); $('#stampNames').append(label);
+  const caption=document.createElement('span'); caption.dataset.t=value;
+  label.append(box,caption); $('#stampNames').append(label);
 }
-for (const k of kinds) $('#impression').add(new Option(k,k));
-function status(s,error=false) { $('#status').textContent=s; $('#status').classList.toggle('error',error); }
+for (const k of kinds) { const opt=new Option(k,k); opt.dataset.t=k; $('#impression').add(opt); }
+applyLanguage();
+const status=(notice,error=false)=>announce('#status',notice,error);
+const stampNotice=(notice,error=false)=>announce('#stampMessage',notice,error);
 function setForm(data) {
   const v=normalize(data);
   for (const key of keys) {
     if (key==='diagram') { diagram=v.diagram; ++imageRevision; $('#diagramFile').value=''; $('#removeImage').hidden=!diagram; }
-    else if (key==='stampImage') { ++stampRevision; stampBusy=false; stampImage=v.stampImage; $('#stampFile').value=''; $('#stampMessage').textContent=''; }
+    else if (key==='stampImage') { ++stampRevision; stampBusy=false; stampImage=v.stampImage; $('#stampFile').value=''; stampNotice(''); }
     else if (key==='stampSizeCm') { enabled.checked=!!v.stampSizeCm; size.value=v.stampSizeCm || 3; stampControls(); }
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
     else fields[key].value=v[key];
@@ -26,13 +44,18 @@ function setForm(data) {
 }
 function values() {
   const data=new FormData($('#form'));
-  if (enabled.checked && !size.validity.valid) throw Error('戳样框边长必须在 2 至 4.5 cm 之间。');
+  if (enabled.checked && !size.validity.valid) throw issue('sizeRange');
   return normalize({...Object.fromEntries(data),stampNames:data.getAll('stampNames'),diagram,
     stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? size.value : ''});
 }
 async function post(path,form) {
-  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(form)});
-  if (!r.ok) throw Error(await r.text());
+  let r;
+  try { r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, application/pdf','Accept-Language':lang},body:JSON.stringify(form)}); }
+  catch { throw issue('offline'); }
+  if (!r.ok) {
+    const payload=await r.json().catch(()=>null);
+    throw payload?.error?.key ? issue(payload.error.key,...(payload.error.args||[])) : issue('unexpected');
+  }
   return r;
 }
 function paint(ops, form) {
@@ -55,27 +78,29 @@ function refresh() {
   const id=++revision; clearTimeout(timer); status('');
   timer=setTimeout(async()=>{
     try { const f=values(), ops=await (await post('/api/layout',f)).json(); if(id===revision) paint(ops,f); }
-    catch(e) { if(id===revision) { paint([], ''); status(`预览未更新：${e.message}`,true); } }
+    catch(e) { if(id===revision) { paint([], ''); status(msg('previewFailed',problem(e)),true); } }
   },90);
 }
 $('#form').addEventListener('input',e=>{if (e.target.type!=='file') refresh();});
-enabled.oninput=()=>{ ++stampRevision; stampBusy=false; stampControls(); $('#stampMessage').textContent=''; };
-$('#removeStamp').onclick=()=>{ ++stampRevision; stampBusy=false; stampImage=''; $('#stampFile').value=''; $('#stampMessage').textContent=''; stampControls(); refresh(); };
+enabled.oninput=()=>{ ++stampRevision; stampBusy=false; stampControls(); stampNotice(''); };
+$('#removeStamp').onclick=()=>{ ++stampRevision; stampBusy=false; stampImage=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
+$('#chooseStamp').onclick=()=>$('#stampFile').click();
+$('#chooseDiagram').onclick=()=>$('#diagramFile').click();
 const stampTypes=['image/png','image/jpeg','image/webp'];
 async function loadStamp(getBlob) {
-  const job=++stampRevision, msg=$('#stampMessage'); stampBusy=true; msg.textContent='正在读取戳样…';
+  const job=++stampRevision; stampBusy=true; stampNotice('reading');
   try {
     const file=await getBlob();
-    if (!file || !stampTypes.includes(file.type)) throw Error('请选择或复制 PNG、JPEG 或 WebP 图片。');
-    const src=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(Error('图片读取失败。'));r.readAsDataURL(file);});
-    const img=new Image(); img.src=src; await img.decode();
+    if (!file || !stampTypes.includes(file.type)) throw issue('pickStamp');
+    const src=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(issue('readImage'));r.readAsDataURL(file);});
+    const img=new Image(); img.src=src; await img.decode().catch(()=>{throw issue('readImage');});
     if (job!==stampRevision) return;
     // 840 px gives >470 dpi at 4.5 cm; RGBA PNG still fits the 3 MiB limit.
     const ratio=Math.min(1,840/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(img.naturalWidth*ratio)); c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
     const ctx=c.getContext('2d'); ctx.imageSmoothingQuality='high'; ctx.drawImage(img,0,0,c.width,c.height);
-    stampImage=c.toDataURL('image/png'); enabled.checked=true; stampControls(); refresh(); msg.textContent='戳样已添加。';
-  } catch(e) { if(job===stampRevision) msg.textContent=e.message; }
+    stampImage=c.toDataURL('image/png'); enabled.checked=true; stampControls(); refresh(); stampNotice('added');
+  } catch(e) { if(job===stampRevision) stampNotice(problem(e),true); }
   finally { if(job===stampRevision) stampBusy=false; }
 }
 $('#stampFile').onchange=e=>{const f=e.target.files[0]; if(f) loadStamp(()=>f); e.target.value='';};
@@ -88,30 +113,30 @@ document.addEventListener('paste',e=>{
 $('#pasteStamp').onclick=()=>loadStamp(async()=>{
   let items;
   try { items=await navigator.clipboard.read(); }
-  catch { throw Error('请在此页面按 Ctrl+V（Mac：⌘V）粘贴图片。'); }
+  catch { throw issue('pasteKeys'); }
   for (const item of items) { const t=stampTypes.find(t=>item.types.includes(t)); if(t) return item.getType(t); }
-  throw Error('剪贴板里没有图片。请先复制戳样或截图。');
+  throw issue('clipboardEmpty');
 });
 $('#removeImage').onclick=()=>{++imageRevision; diagram=''; $('#diagramFile').value=''; $('#removeImage').hidden=true; refresh();};
 $('#diagramFile').onchange=async e=>{
   const file=e.target.files[0], id=++imageRevision; if(!file) return;
   try {
-    if(file.size>diagramLimit) throw Error('位置图不能超过 3 MiB。');
-    if(!['image/png','image/jpeg'].includes(file.type)) throw Error('请选择 PNG 或 JPEG。');
-    const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(Error('无法读取图片。'));r.readAsDataURL(file);});
-    const img=new Image(); img.src=url; await img.decode();
+    if(file.size>diagramLimit) throw issue('imageSize');
+    if(!['image/png','image/jpeg'].includes(file.type)) throw issue('pickDiagram');
+    const url=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(issue('readImage'));r.readAsDataURL(file);});
+    const img=new Image(); img.src=url; await img.decode().catch(()=>{throw issue('readImage');});
     if(id!==imageRevision) return;
     diagram=url; $('#removeImage').hidden=false; refresh();
-  } catch(err){if(id===imageRevision) { e.target.value=''; status(err.message,true); }}
+  } catch(err){if(id===imageRevision) { e.target.value=''; status(problem(err),true); }}
 };
 $('#import').onclick=()=>$('#jsonFile').click();
 $('#jsonFile').onchange=async e=>{
-  try { const file=e.target.files[0]; if(!file) return; if(file.size>bodyLimit) throw Error('JSON 文件过大。'); setForm(JSON.parse((await file.text()).replace(/^\uFEFF/,''))); refresh(); }
-  catch(err){status(`导入失败：${err.message}`,true);} finally{e.target.value='';}
+  try { const file=e.target.files[0]; if(!file) return; if(file.size>bodyLimit) throw issue('jsonSize'); setForm(JSON.parse((await file.text()).replace(/^\uFEFF/,''))); refresh(); }
+  catch(err){status(msg('importFailed',problem(err)),true);} finally{e.target.value='';}
 };
 $('#form').onsubmit=async e=>{
-  e.preventDefault(); if(stampBusy) { status('请等戳样读取完毕后再保存。'); return; } const btn=$('#pdf'); btn.disabled=true; status('正在生成 PDF…');
-  try { const blob=await (await post('/api/pdf',values())).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download='押印指示書.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('PDF 已生成，已开始下载。'); }
-  catch(err){status(`未能生成 PDF：${err.message}`,true);} finally{btn.disabled=false;}
+  e.preventDefault(); if(stampBusy) { status('wait'); return; } const btn=$('#pdf'); btn.disabled=true; status('saving');
+  try { const blob=await (await post('/api/pdf',values())).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download='押印指示書.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
+  catch(err){status(msg('pdfFailed',problem(err)),true);} finally{btn.disabled=false;}
 };
-try { setForm(fromQuery(new URLSearchParams(location.hash.slice(1) || location.search))); refresh(); } catch(e){status(`参数导入失败：${e.message}`,true);}
+try { setForm(fromQuery(new URLSearchParams(location.hash.slice(1) || location.search))); refresh(); } catch(e){status(msg('queryFailed',problem(e)),true);}
