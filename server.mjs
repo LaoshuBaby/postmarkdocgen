@@ -37,7 +37,7 @@ export function createServer() {
       if (req.method === 'GET' && files.has(pathname)) {
         const [path,type] = files.get(pathname);
         const bytes = await readFile(new URL(path,import.meta.url));
-        res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+        res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: https://laoshubaby.oss-cn-beijing.aliyuncs.com/static/img/; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
         if (pathname === '/original.svg' || pathname === '/form-jp.ttf') res.setHeader('Cache-Control','private, max-age=300');
         res.writeHead(200,{'Content-Type':type}); res.end(bytes); return;
       }

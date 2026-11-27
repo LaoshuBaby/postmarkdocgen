@@ -1,6 +1,10 @@
 import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,webImage} from './model.mjs';
 import {locales,msg,text,issue,problem} from './i18n.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
+const seal=$('.mast .seal'), logo=new Image(32,32);
+logo.alt=''; logo.className='mast-logo'; logo.referrerPolicy='no-referrer';
+logo.src=seal.dataset.logo;
+logo.decode().then(()=>seal.replaceWith(logo)).catch(()=>{}); // Keep the framed 印 until a usable image is ready.
 let diagram = '', revision = 0, timer, imageRevision = 0;
 let stampImage = '', stampRevision = 0, stampBusy = false;
 let legacyDetails=null;
