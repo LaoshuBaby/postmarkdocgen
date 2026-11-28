@@ -4,7 +4,6 @@ export const locales = ['ja','zh','en'];
 const strings = {
   localPrivacy:['入力内容の処理とPDFの作成は、お使いの端末内（ブラウザーとローカルサービス）で行います。入力内容やPDFが本ツールの提供者に送信されることはありません。','表单处理和 PDF 生成都在你的设备上完成（浏览器及本机服务）。填写内容和 PDF 不会发送给工具提供者。','Your browser and the local service on your device process the form and generate the PDF. Neither your entries nor the PDF is sent to the tool provider.'],
   externalRequests:['ロゴの表示や、外部ページ・画像の読み込み時には、配信元にアクセスします。','加载 Logo 或导入外部网页、图片时，会访问相应来源。','Loading the logo or importing an external page or image contacts its host.'],
-  privacyTyped:['手入力した内容はURLに追加されません。事前入力リンクを共有する際は、氏名や電話番号が含まれていないかご確認ください。','手动填写不会把资料加到网址里。分享预填链接前，请检查是否含有姓名或电话。','Typing here does not add your details to the URL. Before sharing a prefilled link, check it for a name or phone number.'],
   privacyInUrl:['このURLには氏名または電話番号が含まれています。「#」以降も相手に見えるので、そのまま共有しないでください。','当前网址含有姓名或电话，连同 # 后面的内容也会被接收者看到。请勿直接分享完整链接。','This URL contains a name or phone number. Anyone you share it with can see the full address, including anything after #.'],
   about:['このサイトについて','关于本工具','About this tool'],closePanel:['閉じる','关闭','Close'],contact:['連絡先','联系','Contact'],nonCommercial:['本ツールの商用利用は禁止しています。','禁止将本工具用于商业用途。','Commercial use of this tool is prohibited.'],
   usageScope:['この制限は、作成したPDF自体に利用条件を課すものではありません。日本郵便の様式や印影の利用については、各権利者の条件に従ってください。','此限制仅针对工具，不另行限制生成的 PDF。使用其中的日本邮政表格或印影时，仍须遵守相应权利人的条件。','This restriction adds no terms to the PDF you create. Japan Post forms and postmark images remain subject to their respective rights holders’ terms.'],
