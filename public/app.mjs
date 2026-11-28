@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,webImage} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage} from './model.mjs';
 import {locales,msg,text,issue,problem} from './i18n.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 const seal=$('.mast .seal'), logo=new Image(32,32);
@@ -98,8 +98,8 @@ function values() {
     stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? size.value : ''});
 }
 async function post(path,form) {
-  let r;
-  try { r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, application/pdf','Accept-Language':lang},body:JSON.stringify(form)}); }
+  let r; const binary=form instanceof Blob;
+  try { r=await fetch(path,{method:'POST',headers:{'Content-Type':binary?'application/pdf':'application/json','Accept':'application/json, application/pdf','Accept-Language':lang},body:binary?form:JSON.stringify(form)}); }
   catch { throw issue('offline'); }
   if (!r.ok) {
     const payload=await r.json().catch(()=>null);
@@ -206,6 +206,23 @@ $('#diagramFile').onchange=async e=>{
   } catch(err){if(id===imageRevision) { e.target.value=''; status(problem(err),true); }}
 };
 $('#import').onclick=()=>$('#jsonFile').click();
+$('#openPdf').onclick=()=>$('#pdfFile').click();
+$('#pdfFile').onchange=async e=>{
+  const file=e.target.files[0]; if(!file) return;
+  $('#form').inert=true; $('#scenicImport').inert=true;
+  try {
+    if(file.size>pdfLimit) throw issue('pdfSize');
+    const s=await (await post('/api/open-pdf',file)).json();
+    setForm(s.form); // self-contained: do not fetch the saved source URLs
+    $('#scenicUrl').value=s.editor.scenicUrl; $('#imageUrl').value=s.editor.imageUrl;
+    if(s.editor.hiddenStamp) {
+      stampImage=s.editor.hiddenStamp.stampImage; size.value=s.editor.hiddenStamp.stampSizeCm;
+      stampControls();
+    }
+    announce('#scenicStatus',''); refresh(); status(msg('pdfOpened',s.gitCommit?.slice(0,12)??msg('unknownRevision')));
+  } catch(err){status(msg('importFailed',problem(err)),true);}
+  finally { $('#form').inert=false; $('#scenicImport').inert=false; e.target.value=''; }
+};
 async function importForm(raw) {
   let f=raw;
   if(raw?.scenicUrl || webImage(raw?.stampImage)) {
@@ -221,7 +238,10 @@ $('#jsonFile').onchange=async e=>{
 };
 $('#form').onsubmit=async e=>{
   e.preventDefault(); if(stampBusy) { status('wait'); return; } const btn=$('#pdf'); btn.disabled=true; status('saving');
-  try { const f=values(), blob=await (await post('/api/pdf',f)).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=pdfFilename(f);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
+  try {
+    const f=values(), editor={scenicUrl:$('#scenicUrl').value,imageUrl:$('#imageUrl').value};
+    if(!enabled.checked) editor.hiddenStamp={stampImage,stampSizeCm:size.validity.badInput?'':size.value};
+    const blob=await (await post('/api/pdf',{...f,editor})).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=pdfFilename(f);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
   catch(err){status(msg('pdfFailed',problem(err)),true);} finally{btn.disabled=false;}
 };
 try { await importForm(fromQuery(new URLSearchParams(location.hash.slice(1) || location.search))); } catch(e){status(msg('queryFailed',problem(e)),true);}

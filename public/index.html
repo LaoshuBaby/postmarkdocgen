@@ -52,7 +52,8 @@
         <span class="label"><span data-t="diagram">押印位置の図</span> <small data-t="diagramHint">PNG / JPEG、3 MiB まで</small></span>
         <button type="button" id="chooseDiagram" data-t="choose">画像を選択</button><input type="file" hidden id="diagramFile" accept="image/png,image/jpeg"><button hidden class="link" type="button" id="removeImage" data-t="removeDiagram">位置図を取り除く</button>
       </fieldset>
-      <div class="actions"><button class="primary" type="submit" id="pdf" data-t="save">PDF を保存</button><button type="button" id="import" data-t="import">JSON を読み込む</button><input type="file" hidden id="jsonFile" accept=".json,application/json"></div>
+      <div class="actions"><button class="primary" type="submit" id="pdf" data-t="save">PDF を保存</button><button type="button" id="openPdf" data-t="openPdf">PDF を開く</button><input type="file" hidden id="pdfFile" accept=".pdf,application/pdf"><button type="button" id="import" data-t="import">JSON を読み込む</button><input type="file" hidden id="jsonFile" accept=".json,application/json"></div>
+      <small data-t="pdfAttachmentHint">保存したPDFには、再編集用の入力データと画像が含まれます。</small>
       <p id="status" role="status" aria-live="polite"></p>
     </form>
     <form id="scenicImport" autocomplete="off">

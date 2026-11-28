@@ -29,7 +29,9 @@ function editorState(state={},form) {
     result[k]=v;
   }
   if(state.hiddenStamp && !form.stampSizeCm) {
-    const {stampImage,stampSizeCm}=normalize({stampImage:state.hiddenStamp.stampImage,stampSizeCm:state.hiddenStamp.stampSizeCm});
+    const {stampImage}=normalize({stampImage:state.hiddenStamp.stampImage});
+    const stampSizeCm=state.hiddenStamp.stampSizeCm??3;
+    if(!['number','string'].includes(typeof stampSizeCm) || String(stampSizeCm).length>32) throw issue('pdfInvalid');
     result.hiddenStamp={stampImage,stampSizeCm};
   }
   return result;

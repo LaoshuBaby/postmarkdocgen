@@ -1,7 +1,8 @@
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, stat } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { resolve } from 'node:path';
-import { keys, sourceKeys, pdfFilename, diagramLimit,inlineStamp,webImage } from './public/model.mjs';
+import { keys, sourceKeys, pdfFilename, diagramLimit,pdfLimit,inlineStamp,webImage } from './public/model.mjs';
+import {readFormPdf,sourceFields} from './editable-pdf.mjs';
 import {resolveForm} from './imports.mjs';
 import { renderPdf } from './render.mjs';
 import {locales,text,issue,problem} from './public/i18n.mjs';
@@ -14,12 +15,16 @@ try {
   }});
   if (!locales.includes(values.lang)) throw issue('enum','--lang',locales.join(' / '));
   lang=values.lang;
-  if (values.help) console.log(`node cli.mjs [--input form.json] [--output form.pdf] [--lang ja|zh|en]
+  if (values.help) console.log(`node cli.mjs [--input form.json|form.pdf] [--output form.pdf] [--lang ja|zh|en]
 ${text(lang,'cliFields')} ${[...keys,'scenicUrl'].map(k=>'--'+k).join(' ')}
 ${text(lang,'cliUsage')}`);
   else {
     const {input,output,help,lang:_,...overrides} = values;
-    const base = input ? JSON.parse((await readFile(input,'utf8')).replace(/^\uFEFF/,'')) : {};
+    let base={}, previous;
+    if(input && /\.pdf$/i.test(input)) {
+      if((await stat(input)).size>pdfLimit) throw issue('pdfSize');
+      previous=await readFormPdf(await readFile(input)); base=previous.form;
+    } else if(input) base=JSON.parse((await readFile(input,'utf8')).replace(/^\uFEFF/,''));
     if (!base || typeof base !== 'object' || Array.isArray(base)) throw issue('object');
     if(overrides.stampImage) overrides.stampImage=inlineStamp(overrides.stampImage);
     for (const key of ['diagram','stampImage']) if (overrides[key] && !overrides[key].startsWith('data:') && !(key==='stampImage' && webImage(overrides[key]))) {
@@ -27,7 +32,12 @@ ${text(lang,'cliUsage')}`);
       if (bytes.length > diagramLimit) throw issue('imageSize');
       overrides[key] = `data:image/${bytes[0]===0x89?'png':'jpeg'};base64,${bytes.toString('base64')}`;
     }
-    const f=await resolveForm({...base,...overrides}), bytes=await renderPdf(f);
+    const raw={...base,...overrides};
+    if(previous?.editor.hiddenStamp && overrides.stampSizeCm && !('stampImage' in overrides)) raw.stampImage=previous.editor.hiddenStamp.stampImage;
+    const editor=previous?{...previous.editor}:sourceFields(raw);
+    if('stampImage' in overrides) { editor.imageUrl=webImage(overrides.stampImage)?overrides.stampImage:''; delete editor.hiddenStamp; }
+    if('scenicUrl' in overrides) editor.scenicUrl=overrides.scenicUrl;
+    const f=await resolveForm(raw), bytes=await renderPdf(f,editor);
     let target=output??pdfFilename(f);
     if(output!==undefined) await writeFile(target,bytes);
     else {

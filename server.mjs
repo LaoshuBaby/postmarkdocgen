@@ -3,7 +3,8 @@ import { execFile } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { layout, renderPdf } from './render.mjs';
-import { fromQuery, pdfFilename, bodyLimit } from './public/model.mjs';
+import { fromQuery, pdfFilename, bodyLimit, pdfLimit } from './public/model.mjs';
+import {readFormPdf,sourceFields} from './editable-pdf.mjs';
 import {resolveForm} from './imports.mjs';
 import {locales,msg,text,problem} from './public/i18n.mjs';
 import {importScenic} from './scenic.mjs';
@@ -43,18 +44,24 @@ export function createServer() {
       }
       const pdf = pathname === '/api/pdf';
       const scenic=pathname==='/api/import-scenic';
-      const resolve=pathname==='/api/resolve';
-      if (!pdf && !scenic && !resolve && pathname !== '/api/layout') return fail(404,'notFound');
+      const resolve=pathname==='/api/resolve', opening=pathname==='/api/open-pdf';
+      if (!pdf && !scenic && !resolve && !opening && pathname !== '/api/layout') return fail(404,'notFound');
       let input;
       if (req.method === 'POST') {
-        if (req.headers['content-type']?.split(';')[0] !== 'application/json') return fail(415,'contentType');
+        if (req.headers['content-type']?.split(';')[0] !== (opening?'application/pdf':'application/json')) return fail(415,opening?'pdfInvalid':'contentType');
         const chunks = []; let length = 0;
-        for await (const chunk of req) { length += chunk.length; if (length > (scenic?8192:bodyLimit)) return fail(413,'large'); chunks.push(chunk); }
-        input = JSON.parse(Buffer.concat(chunks).toString('utf8').replace(/^\uFEFF/,''));
+        for await (const chunk of req) { length += chunk.length; if (length > (opening?pdfLimit:scenic?8192:bodyLimit)) return fail(413,opening?'pdfSize':'large'); chunks.push(chunk); }
+        const bytes=Buffer.concat(chunks);
+        if(opening) {
+          const state=await readFormPdf(bytes);
+          res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(state)); return;
+        }
+        input = JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/,''));
       } else if (pdf && req.method === 'GET') input = fromQuery(searchParams);
       else return fail(405,'method');
       if (pdf) {
-        const f=await resolveForm(input), bytes=await renderPdf(f);
+        if(!input || typeof input!=='object' || Array.isArray(input)) return fail(400,'object');
+        const {editor,...raw}=input, f=await resolveForm(raw), bytes=await renderPdf(f,editor??sourceFields(raw));
         const filename=encodeURIComponent(pdfFilename(f)).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
         res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="oshiin.pdf"; filename*=UTF-8''${filename}`}); res.end(bytes);
       } else { const result=scenic?await importScenic(input?.url):resolve?await resolveForm(input):layout(await resolveForm(input)); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(result)); }
