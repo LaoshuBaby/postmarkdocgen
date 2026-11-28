@@ -1,5 +1,7 @@
 # 電子押印指示書
 
+**在线使用：<https://postmarkdocgen.laoshubaby.moe/>**。在线版在浏览器中预览、生成和重新打开 PDF。运行 `npm ci`、`npm run build` 即可生成静态目录 `dist/`。发布、日志和回滚见[部署说明](deploy/README.md)。
+
 网页预览和 PDF 共用原表版式。名称栏始终列出五种日戳，所选项会画圈。选择小型印或其他戳时，导出前需填写戳名；未选戳种也可以下载空表。原件在 `assets/original.pdf`。Node.js 20+，生成 PDF 不需要 Word、Python 或浏览器。
 
 ## 网页

@@ -1,0 +1,6 @@
+# Append this site block to the existing public Caddyfile. DNS is Cloudflare DNS-only.
+postmarkdocgen.laoshubaby.moe {
+	reverse_proxy 127.0.0.1:14173 {
+		header_up X-Forwarded-For {http.request.remote.host}
+	}
+}

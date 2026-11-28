@@ -1,0 +1,75 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+	servers {
+		trusted_proxies static 127.0.0.1/32
+		client_ip_headers X-Forwarded-For
+	}
+	log default {
+		output file /logs/runtime.json {
+			roll_size 5MiB
+			roll_keep 3
+			roll_keep_for 336h
+		}
+		format filter {
+			request>uri delete
+			request>headers delete
+			resp_headers delete
+		}
+	}
+}
+
+(japanpost) {
+	reverse_proxy https://www.post.japanpost.jp {
+		header_up -*
+		header_up Host www.post.japanpost.jp
+		header_down -Set-Cookie
+		header_down Content-Type {args[0]}
+		transport http {
+			response_header_timeout 10s
+			read_timeout 15s
+		}
+	}
+}
+
+http://:14173 {
+	bind 127.0.0.1
+	root * /srv/site/current
+	encode zstd gzip
+	header {
+		Referrer-Policy no-referrer
+		X-Content-Type-Options nosniff
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: https://laoshubaby.oss-cn-beijing.aliyuncs.com; connect-src 'self' https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+		Cache-Control no-cache
+	}
+	log {
+		output file /logs/access.json {
+			roll_size 10MiB
+			roll_keep 7
+			roll_keep_for 336h
+		}
+		format filter {
+			request>uri delete
+			request>headers delete
+			resp_headers delete
+		}
+	}
+	log_append path {http.request.orig_uri.path}
+	log_append ua {http.request.header.User-Agent}
+	@unsupported not method GET HEAD
+	respond @unsupported 405
+	@detail path_regexp detail ^/imports/jp/detail/([0-9]{1,10})$
+	handle @detail {
+		rewrite * /enjoy/culture/stamp/fuke/detail.php?id={re.detail.1}
+		import japanpost text/plain
+	}
+	@picture path_regexp pic ^/imports/jp(/kitte_hagaki/stamp/preview/img/fuke/(?:[\w-]+/)*[\w.-]+\.(?:png|jpe?g|webp|gif))$
+	handle @picture {
+		rewrite * {re.pic.1}?
+		import japanpost application/octet-stream
+	}
+	handle {
+		file_server
+	}
+}

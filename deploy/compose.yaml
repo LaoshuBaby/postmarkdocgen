@@ -1,0 +1,23 @@
+name: postmarkdocgen
+services:
+  web:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    user: '65532:65532'
+    network_mode: host
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.50
+    tmpfs:
+      - /config:uid=65532,gid=65532,mode=0700
+      - /data:uid=65532,gid=65532,mode=0700
+      - /tmp
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
+      - /var/log/postmarkdocgen:/logs
+    logging:
+      driver: local
+      options: {max-size: 5m, max-file: '2'}
