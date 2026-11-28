@@ -2,7 +2,8 @@
 // are independent of the language used to describe them.
 export const locales = ['ja','zh','en'];
 const strings = {
-  about:['このサイトについて','关于本工具','About this tool'],closePanel:['閉じる','关闭','Close'],contact:['連絡先','联系','Contact'],nonCommercial:['商用利用禁止','禁止商业使用','Commercial use is prohibited.'],
+  about:['このサイトについて','关于本工具','About this tool'],closePanel:['閉じる','关闭','Close'],contact:['連絡先','联系','Contact'],nonCommercial:['本ツールの商用利用は禁止しています。','禁止将本工具用于商业用途。','Commercial use of this tool is prohibited.'],
+  usageScope:['この制限は、作成したPDF自体に利用条件を課すものではありません。日本郵便の様式や印影の利用については、各権利者の条件に従ってください。','此限制仅针对工具，不另行限制生成的 PDF。使用其中的日本邮政表格或印影时，仍须遵守相应权利人的条件。','This restriction adds no terms to the PDF you create. Japan Post forms and postmark images remain subject to their respective rights holders’ terms.'],
   linkFormat:['URL の形式','链接格式','URL format'],
   imageUrl:['印影の画像 URL','戳样图片链接','Postmark image URL'],loadImageUrl:['URL から読み込む','从链接载入','Load from URL'], imageLink:['公開されている PNG / JPEG の画像 URL を確認してください。','请检查是否为公网可访问的 PNG / JPEG 图片直链。','Check that the URL points to a publicly accessible PNG or JPEG.'],
   scenicImport:['日本郵便の風景印を取り込む','从日本邮政导入风景戳','Import a Japan Post scenic postmark'],
