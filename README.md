@@ -50,8 +50,8 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 ## URL 预填 / HTTP 导出
 
 ```
-http://127.0.0.1:4173/?name=山田花子&stampNames=小型印&stampName=切手展&impression=記念押印
-http://127.0.0.1:4173/#scenicUrl=https%3A%2F%2Fwww.post.japanpost.jp%2Fenjoy%2Fculture%2Fstamp%2Ffuke%2Fdetail.php%3Fid%3D12263&impression=記念押印&name=山田花子&phone=03-0000-0000
+http://127.0.0.1:4173/?stampNames=小型印&postOffice=見本郵便局&stampName=切手展&impression=記念押印
+http://127.0.0.1:4173/#scenicUrl=https%3A%2F%2Fwww.post.japanpost.jp%2Fenjoy%2Fculture%2Fstamp%2Ffuke%2Fdetail.php%3Fid%3D12263&impression=記念押印
 http://127.0.0.1:4173/api/pdf?stampNames=風景印&stampNames=小型印
 ```
 

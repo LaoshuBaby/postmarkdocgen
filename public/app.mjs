@@ -15,6 +15,28 @@ try { const saved=localStorage.getItem(storageKey); if(locales.includes(saved)) 
 function announce(id,notice,error=false) {
   notices.set(id,notice); $(id).textContent=text(lang,notice); $(id).classList.toggle('error',error);
 }
+const personalKeys=['name','phone'];
+function containsPersonalParams(part) {
+  const params=new URLSearchParams(part.slice(1));
+  if(personalKeys.some(k=>params.getAll(k).some(v=>v.trim()))) return true;
+  return params.getAll('data').some(raw=>{
+    try { const obj=JSON.parse(raw); return personalKeys.some(k=>String(obj?.[k]??'').trim()); }
+    catch { return false; }
+  });
+}
+let linkHasPersonal=false;
+function updatePrivacyHint() {
+  const notice=linkHasPersonal?'privacyInUrl':personalKeys.some(k=>fields[k].value.trim())?'privacyTyped':'';
+  if(notices.get('#privacyHint')!==notice) announce('#privacyHint',notice);
+  $('#privacyHint').hidden=!notice;
+}
+function checkPrivacyUrl() {
+  // Both parts are shared, even if only the fragment was used for prefill.
+  linkHasPersonal=[location.search,location.hash].some(containsPersonalParams); updatePrivacyHint();
+}
+checkPrivacyUrl();
+for(const event of ['hashchange','popstate','pageshow']) window.addEventListener(event,checkPrivacyUrl);
+for(const k of personalKeys) fields[k].addEventListener('input',updatePrivacyHint);
 function applyLanguage() {
   document.documentElement.lang=lang==='zh'?'zh-CN':lang;
   $('#language').setAttribute('aria-label',text(lang,'language'));
@@ -67,6 +89,7 @@ function setForm(data) {
     else fields[key].value=v[key];
   }
   fitNameInputs();
+  updatePrivacyHint();
 }
 function fitNameInputs() {
   for(const el of document.querySelectorAll('.stamp-name:not(:disabled)')) {

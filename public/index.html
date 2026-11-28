@@ -29,8 +29,9 @@
         <div id="stampMessage" role="status" aria-live="polite"></div>
       </fieldset>
       <fieldset><legend data-t="applicant">01 · 申込者</legend>
-        <label for="name" data-t="name">お申込者氏名</label><input id="name" name="name" type="text">
-        <label for="phone" data-t="phone">日中連絡可能な電話番号</label><input id="phone" name="phone" type="tel">
+        <label for="name" data-t="name">お申込者氏名</label><input id="name" name="name" type="text" aria-describedby="privacyHint">
+        <label for="phone" data-t="phone">日中連絡可能な電話番号</label><input id="phone" name="phone" type="tel" aria-describedby="privacyHint">
+        <small id="privacyHint" hidden></small>
       </fieldset>
       <fieldset><legend data-t="postmark">02 · 日付印</legend>
         <span class="label" id="stampsLabel"><span data-t="names">日付印の名称</span> <small data-t="multi">複数選択可。選んだ項目に丸が付きます。</small></span>
