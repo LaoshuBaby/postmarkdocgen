@@ -36,7 +36,7 @@ test('official postmark names reflow at normal type size, without losing text or
   const parts=['桜','の森','・','文化祭','ひかり',' A','記念','10'];
   const generatedName=length=>Array.from({length},(_,i)=>parts[i%parts.length]).join('').slice(0,length);
   for(const n of [64,128,256].map(generatedName)) {
-    const ops=layout({smallName:n,otherName:n,stampNames:['小型印','その他'],impression:'記念押印',instructions:'備考',stampSizeCm:4.5});
+    const ops=layout({smallName:n,otherName:n,stampNames:['小型印','その他'],impression:'記念押印',instructions:'備考',stampSizeCm:4.5,showExample:false});
     const runs=ops.filter(o=>o.type==='text' && o.text!=='備考');
     assert.equal(runs.map(o=>o.text).join(''),`風景印・普通日付印（和文）・普通日付印（欧文）・小型印（${n}）・その他（${n}）`);
     assert.ok(runs.every(o=>o.size===10.5 && o.x>=211 && o.x+o.w<=532.001));
@@ -49,7 +49,7 @@ test('fixed writing area rejects overflowing instructions instead of truncating 
   assert.throws(()=>layout({instructions:'切手\n'.repeat(80)}),e=>e.notice?.key==='overflow');
 });
 
-const printedText=f=>layout(f).filter(o=>o.type==='text').map(o=>o.text).join('');
+const printedText=f=>layout({...f,showExample:false}).filter(o=>o.type==='text').map(o=>o.text).join('');
 test('default filenames omit missing components, keep Unicode, and fit filesystem limits',()=>{
   const file=f=>pdfFilename(normalize(f));
   assert.equal(file({}),'押印指示書.pdf');
@@ -67,8 +67,8 @@ test('scenic postmarks use the optional post office without duplicating its suff
 });
 test('all five labels stay on the sheet; only selected labels are circled and annotated',()=>{
   assert.equal(printedText({smallName:'以前の入力'}),plainChoices);
-  assert.equal(layout({}).filter(o=>o.type==='ellipse').length,0);
-  const f={stampNames:['その他','小型印'],smallName:'　 ',otherName:'見本'};
+  assert.equal(layout({showExample:false}).filter(o=>o.type==='ellipse').length,0);
+  const f={stampNames:['その他','小型印'],smallName:'　 ',otherName:'見本',showExample:false};
   assert.equal(printedText(f),plainChoices+'（見本）');
   const ops=layout(f), rings=ops.filter(o=>o.type==='ellipse');
   assert.equal(rings.length,2);

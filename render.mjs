@@ -102,23 +102,18 @@ function flexibleNames(f, ops, size=10.5) {
   slice(0,top+1,2,top,h);                                // extend the empty cell colours and ruled edges
   slice(2,195,27,195+grow/2,27,62,138);                  // centre the original left-hand label
   const exampleTop=324.41, exampleEnd=471.43, reclaimed=f.showExample?0:exampleEnd-exampleTop;
-  if (f.showExample && f.examplePosition==='corner') {
-    slice(3,oldEnd,exampleEnd-oldEnd,oldEnd+grow); // the original printed example
-  } else {
-    slice(4,oldEnd,exampleTop-oldEnd,oldEnd+grow); // no hidden example text or image in the PDF
-    if (f.showExample) {
-      slice(0,463,2,exampleTop+grow,470.95-exampleTop); // grey band and its vertical rules
-      slice(0,470.95,0.48,470.95+grow);
-      const [cx,cy,position]=({right:[243.0,381.5,'真横（右側）'],below:[217.6,408.4,'真下'],'bottom-left':[200.45,408.4,'左下']})[f.examplePosition];
-      const caption=(s,x,y,size)=>ops.push({type:'text',text:s,x,y:y+grow,size,w:width(s)*size});
-      caption('（記入例）',62.42,336.29,11.04);
-      ops.push({type:'exampleCard',x:170.4,y:341.65+grow,w:94.65,h:112.65});
-      ops.push({type:'ellipse',cx,cy:cy+grow,rx:17.25,ry:17.62});
-      const curve=f.examplePosition==='bottom-left'?'C32 20 66 7':'Q20 -30';
-      ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 ${curve} ${294-cx} ${375-cy}`});
-      caption(`切手の${position}に風景印を`,298.97,378.65,10.56);
-      caption('記念押印してください。',298.97,394.49,10.56);
-    }
+  slice(4,oldEnd,exampleTop-oldEnd,oldEnd+grow); // excludes the source form's fixed example caption
+  if (f.showExample) {
+    slice(0,463,2,exampleTop+grow,470.95-exampleTop);
+    slice(0,470.95,0.48,470.95+grow);
+    const [cx,cy]=({corner:[234.75,408.4],right:[243.0,381.5],below:[217.6,408.4],'bottom-left':[200.45,408.4]})[f.examplePosition];
+    const caption=(s,x,y,size)=>ops.push({type:'text',text:s,x,y:y+grow,size,w:width(s)*size});
+    caption('（記入例）',62.42,336.29,11.04);
+    ops.push({type:'exampleCard',x:170.4,y:341.65+grow,w:94.65,h:112.65});
+    ops.push({type:'ellipse',cx,cy:cy+grow,rx:17.25,ry:17.62});
+    const curve=f.examplePosition==='bottom-left'?'C32 20 66 7':'Q20 -30';
+    ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 ${curve} ${294-cx} ${375-cy}`});
+    caption('押印してください。',298.97,378.65,10.56);
   }
   slice(0,471.43,767.976-471.43,471.43+grow-reclaimed,767.976-471.43-lost+reclaimed);
   slice(0,767.976,1,767.976+grow-lost);                   // keep bottom rule thickness
