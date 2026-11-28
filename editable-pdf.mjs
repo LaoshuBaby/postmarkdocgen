@@ -1,22 +1,10 @@
-import {execFile} from 'node:child_process';
-import {promisify} from 'node:util';
-import {fileURLToPath} from 'node:url';
-import {dirname} from 'node:path';
-import {inflateSync} from 'node:zlib';
+import {currentCommit,inflate} from '#platform';
 import {PDFDocument,PDFDict,PDFName,PDFArray,PDFRawStream,PDFString,PDFHexString,AFRelationship} from 'pdf-lib';
 import {normalize,bodyLimit,pdfLimit,webImage} from './public/model.mjs';
 import {issue} from './public/i18n.mjs';
 
 const name='oshiin-form.json', format='oshiin-shijisho', schemaVersion=1;
-const git=promisify(execFile), root=dirname(fileURLToPath(import.meta.url));
 const gitHash=/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
-async function currentCommit() {
-  try {
-    const {stdout}=await git('git',['rev-parse','--verify','HEAD'],{cwd:root,windowsHide:true,timeout:2500,
-      env:{...process.env,GIT_CEILING_DIRECTORIES:dirname(root)}});
-    const hash=stdout.trim(); return gitHash.test(hash)?hash:null;
-  } catch {return null;} // Standalone copies without Git can still save and reopen documents.
-}
 
 // Inputs used only by the editor. Restoring a source URL must never fetch it:
 // the actual image bytes are already in the document.
@@ -43,7 +31,7 @@ export function sourceFields(input) {
 
 export async function attachForm(doc,form,state) {
   const snapshot={format,schemaVersion,gitCommit:await currentCommit(),form,editor:editorState(state,form)};
-  const bytes=Buffer.from(JSON.stringify(snapshot),'utf8');
+  const bytes=new TextEncoder().encode(JSON.stringify(snapshot));
   if(bytes.length>bodyLimit) throw issue('large');
   await doc.attach(bytes,name,{mimeType:'application/json',description:'Editable postmark instruction form (UTF-8 JSON)',afRelationship:AFRelationship.Data});
 }
@@ -62,7 +50,7 @@ function attachment(doc) {
       const file=entries.lookup(i+1,PDFDict).lookup(key('EF'),PDFDict).lookup(key('F'),PDFRawStream);
       const filter=file.dict.lookup(key('Filter')), raw=file.getContents();
       if(!filter && raw.length<=bodyLimit) return raw;
-      if(filter===key('FlateDecode')) return inflateSync(raw,{maxOutputLength:bodyLimit});
+      if(filter===key('FlateDecode')) return inflate(raw,bodyLimit);
       throw issue('pdfInvalid');
     }
     const kids=node.lookupMaybe(key('Kids'),PDFArray);
@@ -76,7 +64,7 @@ export async function readFormPdf(bytes) {
   if(bytes.length>pdfLimit) throw issue('pdfSize');
   try {
     const doc=await PDFDocument.load(bytes,{updateMetadata:false});
-    const s=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(attachment(doc)));
+    const s=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(await attachment(doc)));
     if(s?.format!==format) throw issue('pdfInvalid');
     if(s.schemaVersion!==schemaVersion) throw issue('pdfSchema');
     if(s.gitCommit!==null && !(typeof s.gitCommit==='string' && gitHash.test(s.gitCommit))) throw issue('pdfInvalid');

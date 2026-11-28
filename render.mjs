@@ -1,16 +1,13 @@
-import { readFileSync } from 'node:fs';
+import {asset} from '#platform';
 import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { normalize, stamps, officeStamps, officeName, kinds, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
 import {attachForm} from './editable-pdf.mjs';
 
-const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url));
 // Each source page retains text from only one band (none/header/label/body),
 // so clipped-out text is not duplicated in selections or screen readers.
-const reflowBands = asset('reflow-bands.pdf');
-const exampleCard = asset('example-card.jpg');
-const fontBytes = asset('form-jp.ttf');
+const [reflowBands,exampleCard,fontBytes]=await Promise.all(['reflow-bands.pdf','example-card.jpg','form-jp.ttf'].map(asset));
 const face = fontkit.create(fontBytes);
 const widths = new Map();
 const black = rgb(0, 0, 0);
@@ -43,13 +40,15 @@ function wrap(value, size, maxWidth) {
 
 function imageData(url) {
   const comma = url.indexOf(','), png = url.startsWith('data:image/png;');
-  const buf = Buffer.from(url.slice(comma + 1), 'base64');
+  let buf;
+  try { buf=Uint8Array.from(atob(url.slice(comma+1)),c=>c.charCodeAt(0)); } catch { throw issue('decode'); }
+  const view=new DataView(buf.buffer);
   if (!buf.length || buf.length > diagramLimit) throw issue('imageSize');
   if (png) {
-    if (buf.length < 33 || buf.readBigUInt64BE() !== 0x89504e470d0a1a0an || buf.toString('ascii', 12, 16) !== 'IHDR') throw issue('corrupt','PNG');
-    const w = buf.readUInt32BE(16), h = buf.readUInt32BE(20);
+    if (buf.length < 33 || view.getBigUint64(0) !== 0x89504e470d0a1a0an || view.getUint32(12)!==0x49484452) throw issue('corrupt','PNG');
+    const w=view.getUint32(16), h=view.getUint32(20);
     if (!w || !h || w * h > 16000000) throw issue('pixels');
-  } else if (buf.length < 4 || buf.readUInt16BE(0) !== 0xffd8) throw issue('corrupt','JPEG');
+  } else if (buf.length < 4 || view.getUint16(0) !== 0xffd8) throw issue('corrupt','JPEG');
   return { buf, png };
 }
 
@@ -205,5 +204,5 @@ export async function renderPdf(input,editor) {
   }
   originals.forEach(()=>doc.removePage(0));
   await attachForm(doc,f,editor);
-  return Buffer.from(await doc.save());
+  return doc.save();
 }

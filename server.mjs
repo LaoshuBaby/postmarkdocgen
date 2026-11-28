@@ -12,6 +12,7 @@ import {importScenic} from './scenic.mjs';
 const files = new Map([
   ['/', ['public/index.html','text/html; charset=utf-8']],
   ['/app.mjs',['public/app.mjs','text/javascript; charset=utf-8']],
+  ['/operations.mjs',['public/operations.mjs','text/javascript; charset=utf-8']],
   ['/model.mjs',['public/model.mjs','text/javascript; charset=utf-8']],
   ['/i18n.mjs',['public/i18n.mjs','text/javascript; charset=utf-8']],
   ['/style.css',['public/style.css','text/css; charset=utf-8']],

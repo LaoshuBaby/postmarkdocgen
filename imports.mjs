@@ -1,7 +1,7 @@
 import {normalize,webImage} from './public/model.mjs';
 import {issue} from './public/i18n.mjs';
 import {importScenic} from './scenic.mjs';
-import {remoteStamp} from './remote-image.mjs';
+import {remoteStamp} from '#remote-image';
 
 // Resolve once per import. Editable form state contains the actual image, so
 // changing a field or saving the prefilled form doesn't fetch the page again.

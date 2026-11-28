@@ -2,6 +2,8 @@
 // are independent of the language used to describe them.
 export const locales = ['ja','zh','en'];
 const strings = {
+  browserImage:['この画像を読み込めません。HTTPS と外部アクセスに対応した画像を指定するか、端末から選択してください。','未能读取图片。请使用允许跨域读取的 HTTPS 图片链接，或从设备选择图片。','Use an HTTPS image that allows cross-origin access, or select an image from your device.'],
+  webPrivacy:['入力・PDFの作成と再編集はブラウザー内で行います。リンクを作るときは個人情報を「?」以降に含めないでください。アクセスログにはIPとブラウザー情報が記録されます。','填写、生成及重开 PDF 都在浏览器内完成。请勿在网址的 ? 查询参数里放个人信息。访问日志记录 IP 和浏览器信息。','Form editing, PDF creation and reopening happen in your browser. Keep personal data out of URL query strings. Access logs record IP and browser information.'],
   openPdf:['PDF を開く','打开 PDF','Open PDF'], pdfAttachmentHint:['保存したPDFには、再編集用の入力データと画像が含まれます。','保存的 PDF 内含可恢复的表单数据和图片。','Saved PDFs include the form data and images for editing.'],
   pdfOpened:['PDFを読み込みました。作成時のバージョン：{0}','已恢复表单。生成时的版本：{0}','Form restored. Created with version: {0}'], unknownRevision:['不明','未知','unknown'],
   pdfInvalid:['PDFの編集データを読み取れません。','无法读取此 PDF 的表单编辑数据。','Could not read the editable data in this PDF.'],

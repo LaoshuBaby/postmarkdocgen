@@ -1,5 +1,6 @@
 import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage} from './model.mjs';
 import {locales,msg,text,issue,problem} from './i18n.mjs';
+import {layout,resolveForm,openPdf,savePdf,importScenic} from './operations.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 const seal=$('.mast .seal'), logo=new Image(32,32);
 logo.alt=''; logo.className='mast-logo'; logo.referrerPolicy='no-referrer';
@@ -97,16 +98,6 @@ function values() {
   return normalize({...Object.fromEntries(data),...legacyDetails,stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:$('#examplePosition').value,
     stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? size.value : ''});
 }
-async function post(path,form) {
-  let r; const binary=form instanceof Blob;
-  try { r=await fetch(path,{method:'POST',headers:{'Content-Type':binary?'application/pdf':'application/json','Accept':'application/json, application/pdf','Accept-Language':lang},body:binary?form:JSON.stringify(form)}); }
-  catch { throw issue('offline'); }
-  if (!r.ok) {
-    const payload=await r.json().catch(()=>null);
-    throw payload?.error?.key ? issue(payload.error.key,...(payload.error.args||[])) : issue('unexpected');
-  }
-  return r;
-}
 function paint(ops, form) {
   const ns='http://www.w3.org/2000/svg', frag=document.createDocumentFragment();
   $('#template').setAttribute('y',0);
@@ -136,7 +127,7 @@ function paint(ops, form) {
 function refresh() {
   const id=++revision; clearTimeout(timer); status('');
   timer=setTimeout(async()=>{
-    try { const f=values(), ops=await (await post('/api/layout',f)).json(); if(id===revision) paint(ops,f); }
+    try { const f=values(), ops=await layout(f); if(id===revision) paint(ops,f); }
     catch(e) { if(id===revision) status(msg('previewFailed',problem(e)),true); }
   },90);
 }
@@ -171,12 +162,12 @@ async function loadStamp(getSource, scenic=false) {
 }
 $('#scenicImport').onsubmit=async e=>{
   e.preventDefault(); const btn=$('#loadScenic'), url=$('#scenicUrl').value.trim(); btn.disabled=true;
-  try { await loadStamp(async()=>(await post('/api/import-scenic',{url})).json(),true); }
+  try { await loadStamp(()=>importScenic(url),true); }
   finally { btn.disabled=false; }
 };
 $('#loadImageUrl').onclick=()=>loadStamp(async()=>{
   const url=$('#imageUrl').value.trim(); if(!webImage(url)) throw issue('imageLink');
-  return (await post('/api/resolve',{stampImage:url})).json();
+  return resolveForm({stampImage:url});
 });
 $('#imageUrl').onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();$('#loadImageUrl').click();} };
 $('#stampFile').onchange=e=>{const f=e.target.files[0]; if(f) loadStamp(()=>f); e.target.value='';};
@@ -212,7 +203,7 @@ $('#pdfFile').onchange=async e=>{
   $('#form').inert=true; $('#scenicImport').inert=true;
   try {
     if(file.size>pdfLimit) throw issue('pdfSize');
-    const s=await (await post('/api/open-pdf',file)).json();
+    const s=await openPdf(file);
     setForm(s.form); // self-contained: do not fetch the saved source URLs
     $('#scenicUrl').value=s.editor.scenicUrl; $('#imageUrl').value=s.editor.imageUrl;
     if(s.editor.hiddenStamp) {
@@ -227,7 +218,7 @@ async function importForm(raw) {
   let f=raw;
   if(raw?.scenicUrl || webImage(raw?.stampImage)) {
     $('#form').inert=true; $('#scenicImport').inert=true; status(raw.scenicUrl?'scenicLoading':'reading');
-    try { f=await (await post('/api/resolve',raw)).json(); }
+    try { f=await resolveForm(raw); }
     finally { $('#form').inert=false; $('#scenicImport').inert=false; }
   }
   setForm(f); $('#scenicUrl').value=raw?.scenicUrl||''; $('#imageUrl').value=webImage(raw?.stampImage)?raw.stampImage:''; refresh();
@@ -241,7 +232,7 @@ $('#form').onsubmit=async e=>{
   try {
     const f=values(), editor={scenicUrl:$('#scenicUrl').value,imageUrl:$('#imageUrl').value};
     if(!enabled.checked) editor.hiddenStamp={stampImage,stampSizeCm:size.validity.badInput?'':size.value};
-    const blob=await (await post('/api/pdf',{...f,editor})).blob(); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=pdfFilename(f);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
+    const blob=await savePdf(f,editor); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=pdfFilename(f);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
   catch(err){status(msg('pdfFailed',problem(err)),true);} finally{btn.disabled=false;}
 };
 try { await importForm(fromQuery(new URLSearchParams(location.hash.slice(1) || location.search))); } catch(e){status(msg('queryFailed',problem(e)),true);}

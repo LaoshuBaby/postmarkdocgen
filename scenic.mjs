@@ -1,5 +1,7 @@
 import {issue} from './public/i18n.mjs';
 import {diagramLimit} from './public/model.mjs';
+import {boundedBytes,dataUrl} from './bytes.mjs';
+import {scenicResource} from '#platform';
 
 const origin='https://www.post.japanpost.jp';
 const details='/enjoy/culture/stamp/fuke/detail.php';
@@ -37,23 +39,22 @@ export function parseScenicPage(html,page) {
 }
 
 async function download(url,limit,signal) {
-  const r=await fetch(url,{redirect:'error',signal});
+  const r=await fetch(scenicResource(url),{redirect:'error',signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!r.ok || !r.body || Number(r.headers.get('content-length'))>limit) { await r.body?.cancel(); throw issue('scenicRead'); }
-  const chunks=[]; let length=0;
-  for await(const chunk of r.body) { length+=chunk.length; if(length>limit) throw issue('scenicRead'); chunks.push(chunk); }
-  return Buffer.concat(chunks);
+  return boundedBytes(r.body,limit);
 }
 export async function importScenic(value) {
   const page=detailUrl(value), signal=AbortSignal.timeout(15000);
   try {
-    const html=(await download(page,1024*1024,signal)).toString('utf8');
+    const html=new TextDecoder().decode(await download(page,1024*1024,signal));
     const {postOffice,imageUrl}=parseScenicPage(html,page);
     const b=await download(imageUrl,diagramLimit,signal);
-    const mime=b.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))?'image/png'
+    const ascii=(start,end)=>String.fromCharCode(...b.subarray(start,end));
+    const mime=b.length>=8 && new DataView(b.buffer,b.byteOffset).getBigUint64(0)===0x89504e470d0a1a0an?'image/png'
       : b[0]===255 && b[1]===216 && b[2]===255?'image/jpeg'
-      : /^GIF8[79]a/.test(b.toString('ascii',0,6))?'image/gif'
-      : b.toString('ascii',0,4)==='RIFF' && b.toString('ascii',8,12)==='WEBP'?'image/webp':null;
+      : /^GIF8[79]a/.test(ascii(0,6))?'image/gif'
+      : ascii(0,4)==='RIFF' && ascii(8,12)==='WEBP'?'image/webp':null;
     if(!mime) throw issue('scenicRead');
-    return {postOffice,stampImage:`data:${mime};base64,${b.toString('base64')}`};
+    return {postOffice,stampImage:dataUrl(b,mime)};
   } catch(e) { throw e.notice?e:issue('scenicRead'); }
 }
