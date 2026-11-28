@@ -35,6 +35,7 @@ export function pdfFilename(f) {
 }
 export const diagramLimit = 3 * 1024 * 1024;
 export const bodyLimit = 8 * 1024 * 1024 + 64 * 1024;
+export const pdfLimit = 96 * 1024 * 1024;
 
 export function normalize(source = {}) {
   if (!source || typeof source !== 'object' || Array.isArray(source)) throw issue('object');

@@ -2,6 +2,10 @@
 // are independent of the language used to describe them.
 export const locales = ['ja','zh','en'];
 const strings = {
+  pdfInvalid:['PDFの編集データを読み取れません。','无法读取此 PDF 的表单编辑数据。','Could not read the editable data in this PDF.'],
+  pdfMissing:['このPDFには編集データがありません。旧版や印刷し直したPDFは読み込めません。','此 PDF 没有可恢复的表单附件。旧版或重新打印的 PDF 无法直接恢复。','This PDF has no editable form attachment. Older or reprinted PDFs cannot be reopened for editing.'],
+  pdfSchema:['この編集データの形式には対応していません。ツールのバージョンをご確認ください。','不支持此附件格式版本，请检查工具版本。','Unsupported form data version. Check your version of the tool.'],
+  pdfSize:['PDFは96 MiBまでです。','PDF 文件不能超过 96 MiB。','The PDF must be at most 96 MiB.'],
   localPrivacy:['入力内容の処理とPDFの作成は、お使いの端末内（ブラウザーとローカルサービス）で行います。入力内容やPDFが本ツールの提供者に送信されることはありません。','表单处理和 PDF 生成都在你的设备上完成（浏览器及本机服务）。填写内容和 PDF 不会发送给工具提供者。','Your browser and the local service on your device process the form and generate the PDF. Neither your entries nor the PDF is sent to the tool provider.'],
   externalRequests:['ロゴの表示や、外部ページ・画像の読み込み時には、配信元にアクセスします。','加载 Logo 或导入外部网页、图片时，会访问相应来源。','Loading the logo or importing an external page or image contacts its host.'],
   privacyInUrl:['このURLには氏名または電話番号が含まれています。「#」以降も相手に見えるので、そのまま共有しないでください。','当前网址含有姓名或电话，连同 # 后面的内容也会被接收者看到。请勿直接分享完整链接。','This URL contains a name or phone number. Anyone you share it with can see the full address, including anything after #.'],

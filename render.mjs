@@ -3,6 +3,7 @@ import { PDFDocument, rgb } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 import { normalize, stamps, officeStamps, officeName, kinds, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
+import {attachForm} from './editable-pdf.mjs';
 
 const asset = name => readFileSync(new URL(`./assets/${name}`, import.meta.url));
 // Each source page retains text from only one band (none/header/label/body),
@@ -174,7 +175,7 @@ export function layout(input) {
   return ops;
 }
 
-export async function renderPdf(input) {
+export async function renderPdf(input,editor) {
   const f = normalize(input);
   if(!f.stampName && ((f.stampNames.includes('小型印') && !f.smallName) || (f.stampNames.includes('その他') && !f.otherName))) throw issue('needStampName');
   const ops = layout(f);
@@ -203,5 +204,6 @@ export async function renderPdf(input) {
     }
   }
   originals.forEach(()=>doc.removePage(0));
+  await attachForm(doc,f,editor);
   return Buffer.from(await doc.save());
 }
