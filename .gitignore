@@ -2,3 +2,21 @@ node_modules/
 /dist/
 /output/
 /*.pdf
+
+# Local credentials and deployment keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Access logs and local browser-test artifacts
+*.log
+*.log.*
+/logs/
+/access.json
+/runtime.json
+/postmarkdocgen-access-*.jsonl
+.playwright-mcp/
