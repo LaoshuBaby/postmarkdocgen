@@ -35,4 +35,5 @@ for(const file of ['public/style.css',...['reflow-bands.pdf','form-jp.ttf','exam
 // The language switch and all prefilled forms share a single public page.
 await writeFile(path('dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site.href}</loc></url>\n</urlset>\n`);
 await writeFile(path('dist/robots.txt'),`User-agent: *\nAllow: /\nDisallow: /imports/\nDisallow: /api/\n\nSitemap: ${new URL('sitemap.xml',site).href}\n`);
+await writeFile(path('dist/CNAME'),`${site.hostname}\n`);
 console.log('Built dist/');

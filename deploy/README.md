@@ -4,6 +4,8 @@
 
 ## 更新网页
 
+`npm run build` 或 `pnpm run build` 会将 OSS Logo 制作的 `favicon.ico`、`favicon.png`、`apple-touch-icon.png` 复制到 `dist/` 根目录，并根据 `build.mjs` 的 `site` 自动生成 `robots.txt`、`sitemap.xml` 和 `CNAME`。站点地图只列公开首页，不包含预填链接。`CNAME` 的内容是 `postmarkdocgen.laoshubaby.moe`，用于识别该文件的静态托管平台；DNS 仍由现有配置管理。
+
 静态版按需从 Google `fonts.gstatic.com` 加载 Noto Sans JP 分片用于预览和 PDF，仅导出时缺少可用分片才请求本站的 `form-jp.ttf` 作为备用。保留该文件随 `dist/` 发布；正常首屏不会请求它。字体请求不带表单文字，沿用现有 CSP 即可。
 
 1. 本机项目目录执行 `npm ci`、`npm run build`。上传的是 **`dist/` 的内容**，不上传仓库、依赖或密钥。
