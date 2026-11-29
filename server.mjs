@@ -69,7 +69,10 @@ export function createServer() {
       else return fail(405,'method');
       if (pdf) {
         if(!input || typeof input!=='object' || Array.isArray(input)) return fail(400,'object');
-        const {editor,...raw}=input, f=await resolveForm(raw), bytes=await renderPdf(f,editor??sourceFields(raw));
+        let {editor,...raw}=input;
+        const f=await resolveForm(raw), source=sourceFields(raw);
+        if(source.stampSourceUrl && editor && typeof editor==='object' && !Array.isArray(editor)) editor={...editor,stampSourceUrl:source.stampSourceUrl};
+        const bytes=await renderPdf(f,editor??source);
         const filename=encodeURIComponent(pdfFilename(f)).replace(/['()*]/g,c=>'%'+c.charCodeAt(0).toString(16));
         res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':`attachment; filename="oshiin.pdf"; filename*=UTF-8''${filename}`}); res.end(bytes);
       } else { const result=scenic?await importScenic(input?.url):resolve?await resolveForm(input):layout(await resolveForm(input)); res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify(result)); }

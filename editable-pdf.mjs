@@ -1,6 +1,6 @@
 import {currentCommit,inflate} from '#platform';
 import {PDFDocument,PDFDict,PDFName,PDFArray,PDFRawStream,PDFString,PDFHexString,AFRelationship} from 'pdf-lib';
-import {normalize,bodyLimit,pdfLimit,webImage} from './public/model.mjs';
+import {normalize,bodyLimit,pdfLimit,webImage,importedStampUrl} from './public/model.mjs';
 import {issue} from './public/i18n.mjs';
 
 const name='oshiin-form.json', format='oshiin-shijisho', schemaVersion=1;
@@ -22,15 +22,25 @@ function editorState(state={},form) {
     if(!['number','string'].includes(typeof stampSizeCm) || String(stampSizeCm).length>32) throw issue('pdfInvalid');
     result.hiddenStamp={stampImage,stampSizeCm};
   }
+  // Draft input URLs in older PDFs are not proof of where the current image came from.
+  const source=state.stampSourceUrl??'';
+  if(typeof source!=='string' || source.length>8192) throw issue('pdfInvalid');
+  if(source) {
+    try { if(!['http:','https:'].includes(new URL(source).protocol)) throw Error(); }
+    catch { throw issue('pdfInvalid'); }
+  }
+  result.stampSourceUrl=form.stampImage || result.hiddenStamp?.stampImage ? source : '';
   return result;
 }
 
 export function sourceFields(input) {
-  return {scenicUrl:input.scenicUrl||'',imageUrl:webImage(input.stampImage)?input.stampImage:''};
+  return {scenicUrl:input.scenicUrl||'',imageUrl:webImage(input.stampImage)?input.stampImage:'',stampSourceUrl:importedStampUrl(input)};
 }
 
 export async function attachForm(doc,form,state) {
-  const snapshot={format,schemaVersion,gitCommit:await currentCommit(),form,editor:editorState(state,form)};
+  const editor=editorState(state,form);
+  doc.setSubject(editor.stampSourceUrl?`Imported from: ${editor.stampSourceUrl}`:'');
+  const snapshot={format,schemaVersion,gitCommit:await currentCommit(),form,editor};
   const bytes=new TextEncoder().encode(JSON.stringify(snapshot));
   if(bytes.length>bodyLimit) throw issue('large');
   await doc.attach(bytes,name,{mimeType:'application/json',description:'Editable postmark instruction form (UTF-8 JSON)',afRelationship:AFRelationship.Data});

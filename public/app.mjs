@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage,importedStampUrl} from './model.mjs';
 import {initialLocale,msg,text,issue,problem} from './i18n.mjs';
 import {layout,resolveForm,openPdf,savePdf,importScenic,currentCommit} from './operations.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
@@ -7,7 +7,7 @@ logo.alt=''; logo.className='mast-logo'; logo.referrerPolicy='no-referrer';
 logo.src=seal.dataset.logo;
 logo.decode().then(()=>seal.replaceWith(logo)).catch(()=>{}); // Keep the framed 印 until a usable image is ready.
 let diagram = '', revision = 0, timer, imageRevision = 0;
-let stampImage = '', stampRevision = 0;
+let stampImage = '', stampSourceUrl = '', stampRevision = 0;
 let legacyDetails=null;
 const enabled = $('#stampEnabled'), size = $('#stampSizeCm');
 const storageKey='oshiin.language', notices=new Map();
@@ -72,7 +72,7 @@ $('#clearKind').onclick=()=>{ for(const b of fields.impression) b.checked=false;
 applyLanguage();
 const status=(notice,error=false)=>announce('#status',notice,error);
 const stampNotice=(notice,error=false)=>announce('#stampMessage',notice,error);
-function setForm(data) {
+function setForm(data,sourceUrl='') {
   const v=normalize(data);
   // An old form may name two different postmarks. Keep those associations until
   // the user edits the new shared field, rather than printing both names twice.
@@ -80,7 +80,7 @@ function setForm(data) {
     ? {stampName:'',smallName:v.smallName,otherName:v.otherName} : null;
   for (const key of keys) {
     if (key==='diagram') { diagram=v.diagram; ++imageRevision; $('#diagramFile').value=''; $('#removeImage').hidden=!diagram; }
-    else if (key==='stampImage') { ++stampRevision; stampImage=v.stampImage; $('#stampFile').value=''; stampNotice(''); }
+    else if (key==='stampImage') { ++stampRevision; stampImage=v.stampImage; stampSourceUrl=sourceUrl; $('#stampFile').value=''; stampNotice(''); }
     else if (key==='stampSizeCm') { enabled.checked=!!v.stampSizeCm; size.value=v.stampSizeCm || 3; stampControls(); }
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
     else if (key==='stampName') fields.stampName.value=displayStampName(v);
@@ -136,11 +136,11 @@ function refresh() {
 }
 $('#form').addEventListener('input',e=>{if(e.target===fields.stampName){legacyDetails=null;fitNameInputs();} if (e.target.type!=='file') refresh();});
 enabled.oninput=()=>{ ++stampRevision; stampControls(); stampNotice(''); };
-$('#removeStamp').onclick=()=>{ ++stampRevision; stampImage=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
+$('#removeStamp').onclick=()=>{ ++stampRevision; stampImage=''; stampSourceUrl=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
 $('#chooseStamp').onclick=()=>$('#stampFile').click();
 $('#chooseDiagram').onclick=()=>$('#diagramFile').click();
 const stampTypes=['image/png','image/jpeg','image/webp'];
-async function loadStamp(getSource, scenic=false) {
+async function loadStamp(getSource, scenic=false, sourceUrl='') {
   const report=scenic?(m,err)=>announce('#scenicStatus',m,err):stampNotice;
   const job=++stampRevision; report(scenic?'scenicLoading':'reading');
   try {
@@ -157,7 +157,8 @@ async function loadStamp(getSource, scenic=false) {
     const ratio=Math.min(1,840/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(img.naturalWidth*ratio)); c.height=Math.max(1,Math.round(img.naturalHeight*ratio));
     const ctx=c.getContext('2d'); ctx.imageSmoothingQuality='high'; ctx.drawImage(img,0,0,c.width,c.height);
-    stampImage=c.toDataURL('image/png'); enabled.checked=true;
+    // Commit the image and its successful import URL together, never from draft inputs.
+    stampImage=c.toDataURL('image/png'); stampSourceUrl=sourceUrl; enabled.checked=true;
     if(scenic) { fields.postOffice.value=source.postOffice; $('#stampNames input[value="風景印"]').checked=true; $('#stampFile').value=''; stampNotice('added'); }
     stampControls(); refresh(); report(scenic?msg('scenicDone',source.postOffice):'added');
   } catch(e) { if(job===stampRevision) report(problem(e),true); }
@@ -165,13 +166,16 @@ async function loadStamp(getSource, scenic=false) {
 }
 $('#scenicImport').onsubmit=async e=>{
   e.preventDefault(); const btn=$('#loadScenic'), url=$('#scenicUrl').value.trim(); btn.disabled=true;
-  try { await loadStamp(()=>importScenic(url),true); }
+  try { await loadStamp(()=>importScenic(url),true,url); }
   finally { btn.disabled=false; }
 };
-$('#loadImageUrl').onclick=()=>loadStamp(async()=>{
-  const url=$('#imageUrl').value.trim(); if(!webImage(url)) throw issue('imageLink');
-  return resolveForm({stampImage:url});
-});
+$('#loadImageUrl').onclick=()=>{
+  const url=$('#imageUrl').value.trim();
+  return loadStamp(async()=>{
+    if(!webImage(url)) throw issue('imageLink');
+    return resolveForm({stampImage:url});
+  },false,url);
+};
 $('#imageUrl').onkeydown=e=>{ if(e.key==='Enter'){e.preventDefault();$('#loadImageUrl').click();} };
 $('#stampFile').onchange=e=>{const f=e.target.files[0]; if(f) loadStamp(()=>f); e.target.value='';};
 document.addEventListener('paste',e=>{
@@ -202,12 +206,13 @@ $('#diagramFile').onchange=async e=>{
 $('#import').onclick=()=>$('#jsonFile').click();
 $('#openPdf').onclick=()=>$('#pdfFile').click();
 $('#pdfFile').onchange=async e=>{
-  const file=e.target.files[0]; if(!file) return;
+  const file=e.target.files[0]; if(!file) return; const job=++stampRevision;
   $('#form').inert=true; $('#scenicImport').inert=true;
   try {
     if(file.size>pdfLimit) throw issue('pdfSize');
     const s=await openPdf(file);
-    setForm(s.form); // self-contained: do not fetch the saved source URLs
+    if(job!==stampRevision) return;
+    setForm(s.form,s.editor.stampSourceUrl); // self-contained: do not fetch the saved source URLs
     $('#scenicUrl').value=s.editor.scenicUrl; $('#imageUrl').value=s.editor.imageUrl;
     if(s.editor.hiddenStamp) {
       stampImage=s.editor.hiddenStamp.stampImage; size.value=s.editor.hiddenStamp.stampSizeCm;
@@ -218,13 +223,14 @@ $('#pdfFile').onchange=async e=>{
   finally { $('#form').inert=false; $('#scenicImport').inert=false; e.target.value=''; }
 };
 async function importForm(raw) {
-  let f=raw;
+  const job=++stampRevision; let f=raw;
   if(raw?.scenicUrl || webImage(raw?.stampImage)) {
     $('#form').inert=true; $('#scenicImport').inert=true; status(raw.scenicUrl?'scenicLoading':'reading');
     try { f=await resolveForm(raw); }
     finally { $('#form').inert=false; $('#scenicImport').inert=false; }
   }
-  setForm(f); $('#scenicUrl').value=raw?.scenicUrl||''; $('#imageUrl').value=webImage(raw?.stampImage)?raw.stampImage:''; refresh();
+  if(job!==stampRevision) return;
+  setForm(f,importedStampUrl(raw)); $('#scenicUrl').value=raw?.scenicUrl||''; $('#imageUrl').value=webImage(raw?.stampImage)?raw.stampImage:''; refresh();
 }
 $('#jsonFile').onchange=async e=>{
   try { const file=e.target.files[0]; if(!file) return; if(file.size>bodyLimit) throw issue('jsonSize'); await importForm(JSON.parse((await file.text()).replace(/^\uFEFF/,''))); }
@@ -233,7 +239,7 @@ $('#jsonFile').onchange=async e=>{
 $('#form').onsubmit=async e=>{
   e.preventDefault(); const btn=$('#pdf'); btn.disabled=true; status('saving');
   try {
-    const f=values(), editor={scenicUrl:$('#scenicUrl').value,imageUrl:$('#imageUrl').value};
+    const f=values(), editor={scenicUrl:$('#scenicUrl').value,imageUrl:$('#imageUrl').value,stampSourceUrl};
     if(!enabled.checked) editor.hiddenStamp={stampImage,stampSizeCm:size.validity.badInput?'':size.value};
     const blob=await savePdf(f,editor); const url=URL.createObjectURL(blob), a=document.createElement('a'); a.href=url;a.download=pdfFilename(f);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);status('saved'); }
   catch(err){status(msg('pdfFailed',problem(err)),true);} finally{btn.disabled=false;}

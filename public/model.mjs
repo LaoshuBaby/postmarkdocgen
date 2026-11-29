@@ -6,6 +6,10 @@ export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', '
 export const inputKeys = [...keys,'smallName','otherName']; // legacy JSON, URL and CLI inputs
 export const sourceKeys = [...inputKeys,'scenicUrl'];
 export const webImage=v=>typeof v==='string' && /^https?:\/\//i.test(v);
+export function importedStampUrl(input) {
+  if(input?.stampImage) return webImage(input.stampImage)?input.stampImage.trim():'';
+  return webImage(input?.scenicUrl)?input.scenicUrl.trim():'';
+}
 export function inlineStamp(v) {
   if(typeof v==='string' && /^(?:iVBORw0KGgo|\/9j\/)[A-Za-z0-9+/]*={0,2}$/.test(v)) return `data:image/${v[0]==='/'?'jpeg':'png'};base64,${v}`;
   return v;

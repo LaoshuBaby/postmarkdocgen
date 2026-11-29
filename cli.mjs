@@ -34,9 +34,12 @@ ${text(lang,'cliUsage')}`);
     }
     const raw={...base,...overrides};
     if(previous?.editor.hiddenStamp && overrides.stampSizeCm && !('stampImage' in overrides)) raw.stampImage=previous.editor.hiddenStamp.stampImage;
-    const editor=previous?{...previous.editor}:sourceFields(raw);
-    if('stampImage' in overrides) { editor.imageUrl=webImage(overrides.stampImage)?overrides.stampImage:''; delete editor.hiddenStamp; }
-    if('scenicUrl' in overrides) editor.scenicUrl=overrides.scenicUrl;
+    const source=sourceFields(raw), editor=previous?{...previous.editor}:source;
+    if('stampImage' in overrides) { editor.imageUrl=webImage(overrides.stampImage)?overrides.stampImage:''; editor.stampSourceUrl=source.stampSourceUrl; delete editor.hiddenStamp; }
+    if('scenicUrl' in overrides) {
+      editor.scenicUrl=overrides.scenicUrl;
+      if(!raw.stampImage) { editor.stampSourceUrl=source.stampSourceUrl; delete editor.hiddenStamp; }
+    }
     const f=await resolveForm(raw), bytes=await renderPdf(f,editor);
     let target=output??pdfFilename(f);
     if(output!==undefined) await writeFile(target,bytes);
