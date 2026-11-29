@@ -29,6 +29,6 @@ await build({absWorkingDir:path('./'),entryPoints:['public/app.mjs'],outdir:out,
 let html=await readFile(path('public/index.html'),'utf8');
 html=html.replace('data-t="localPrivacy"','data-t="webPrivacy"').replace(text('ja','localPrivacy'),text('ja','webPrivacy'));
 await writeFile(path('dist/index.html'),html);
-for(const file of ['public/style.css',...['reflow-bands.pdf','form-jp.ttf','example-card.jpg','original.svg','OFL.txt'].map(f=>'assets/'+f)])
+for(const file of ['public/style.css',...['reflow-bands.pdf','form-jp.ttf','example-card.jpg','original.svg','OFL.txt','favicon.ico','favicon.png','apple-touch-icon.png'].map(f=>'assets/'+f)])
   await copyFile(path(file),path('dist/'+file.split('/').pop()));
 console.log('Built dist/');

@@ -16,6 +16,9 @@ const files = new Map([
   ['/model.mjs',['public/model.mjs','text/javascript; charset=utf-8']],
   ['/i18n.mjs',['public/i18n.mjs','text/javascript; charset=utf-8']],
   ['/style.css',['public/style.css','text/css; charset=utf-8']],
+  ['/favicon.ico',['assets/favicon.ico','image/x-icon']],
+  ['/favicon.png',['assets/favicon.png','image/png']],
+  ['/apple-touch-icon.png',['assets/apple-touch-icon.png','image/png']],
   ['/original.svg',['assets/original.svg','image/svg+xml']],
   ['/example-card.jpg',['assets/example-card.jpg','image/jpeg']],
   ['/form-jp.ttf',['assets/form-jp.ttf','font/ttf']]
