@@ -14,7 +14,7 @@ const strings = {
   externalRequests:['ロゴの表示や、外部ページ・画像の読み込み時には、配信元にアクセスします。','加载 Logo 或导入外部网页、图片时，会访问相应来源。','Loading the logo or importing an external page or image contacts its host.'],
   privacyInUrl:['このURLには氏名または電話番号が含まれています。「#」以降も相手に見えるので、そのまま共有しないでください。','当前网址含有姓名或电话，连同 # 后面的内容也会被接收者看到。请勿直接分享完整链接。','This URL contains a name or phone number. Anyone you share it with can see the full address, including anything after #.'],
   about:['このサイトについて','关于本工具','About this tool'],closePanel:['閉じる','关闭','Close'],contact:['連絡先','联系','Contact'],nonCommercial:['本ツールの商用利用は禁止しています。','禁止将本工具用于商业用途。','Commercial use of this tool is prohibited.'],
-  usageScope:['この制限は、作成したPDF自体に利用条件を課すものではありません。日本郵便の様式や印影の利用については、各権利者の条件に従ってください。','此限制仅针对工具，不另行限制生成的 PDF。使用其中的日本邮政表格或印影时，仍须遵守相应权利人的条件。','This restriction adds no terms to the PDF you create. Japan Post forms and postmark images remain subject to their respective rights holders’ terms.'],
+  usageScope:['日本郵便の様式や印影の利用については、各権利者の条件に従ってください。','使用日本邮政表格或印影时，须遵守相应权利人的条件。','Japan Post forms and postmark images remain subject to their respective rights holders’ terms.'],
   linkFormat:['URL の形式','链接格式','URL format'],
   imageUrl:['印影の画像 URL','戳样图片链接','Postmark image URL'],loadImageUrl:['URL から読み込む','从链接载入','Load from URL'], imageLink:['公開されている PNG / JPEG の画像 URL を確認してください。','请检查是否为公网可访问的 PNG / JPEG 图片直链。','Check that the URL points to a publicly accessible PNG or JPEG.'],
   scenicImport:['日本郵便の風景印を取り込む','从日本邮政导入风景戳','Import a Japan Post scenic postmark'],
