@@ -23,7 +23,7 @@ const strings = {
   scenicUrl:['日本郵便の風景印の詳細ページ URL を入力してください。','请输入日本邮政的风景印详情页链接。','Enter a Japan Post scenic postmark detail URL.'],
   scenicMarkup:['ページに郵便局名または印影が見つかりません。','在页面中找不到邮局名或风景戳图片。','The page does not contain an identifiable office and postmark image.'],
   scenicRead:['ページまたは画像を取得できませんでした。','未能读取详情页或戳样图片。','Could not retrieve the detail page or its image.'],
-  title:['電子押印指示書','电子求戳指示书','Postmark Instruction Form'],
+  title:['電子押印指示書作成','电子求戳指示书生成器','Postmark Instruction Form Generator'],
   language:['言語','语言','Language'], form:['指示書の記入','填写指示书','Fill in the form'],
   intro:['すべて任意です。プレビューで実際の配置を確認できます。','所有项目均可留空，可在预览中查看实际版式。','All fields are optional. The preview shows where each entry will appear.'],
   sample:['左上の印影見本','左上角戳样','Postmark sample (top left)'], enable:['印影見本の枠を追加','添加戳样识别框','Add a sample frame'],
