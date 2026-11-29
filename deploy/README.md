@@ -30,7 +30,7 @@ tail -f /var/log/postmarkdocgen/access.json
 tail -f /var/log/postmarkdocgen/runtime.json
 ```
 
-这是宿主机目录。访问日志为每行一条 JSON：`request.client_ip` 是访客 IP，`ua` 是 User-Agent，另有时间、路径、状态码和耗时。访问日志省略查询串及原始请求头。按 10 MiB 轮转，最多留 7 份、14 天；运行日志按 5 MiB 轮转、最多 3 份。**保持 Cloudflare 为“仅 DNS”**：如果将来开启代理，须重新配置入口的可信代理，否则记到的是 Cloudflare 的 IP。
+这是宿主机目录。访问日志为每行一条 JSON：`request.client_ip` 是访客 IP，`ua` 是 User-Agent，另有时间、路径、状态码和耗时。访问日志省略查询串及原始请求头。访问日志和运行日志持续追加，不自动轮转或清理；可用 `df -h /var/log` 查看剩余空间。**保持 Cloudflare 为“仅 DNS”**：如果将来开启代理，须重新配置入口的可信代理，否则记到的是 Cloudflare 的 IP。
 
 ## 需要重建时
 

@@ -8,9 +8,7 @@
 	}
 	log default {
 		output file /logs/runtime.json {
-			roll_size 5MiB
-			roll_keep 3
-			roll_keep_for 336h
+			roll_disabled
 		}
 		format filter {
 			request>uri delete
@@ -45,9 +43,7 @@ http://:14173 {
 	}
 	log {
 		output file /logs/access.json {
-			roll_size 10MiB
-			roll_keep 7
-			roll_keep_for 336h
+			roll_disabled
 		}
 		format filter {
 			request>uri delete

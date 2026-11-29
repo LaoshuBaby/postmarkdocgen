@@ -19,5 +19,4 @@ services:
       - ./site:/srv/site:ro
       - /var/log/postmarkdocgen:/logs
     logging:
-      driver: local
-      options: {max-size: 5m, max-file: '2'}
+      driver: json-file
