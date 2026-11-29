@@ -1,27 +1,14 @@
 import {asset} from '#platform';
-import { PDFDocument, rgb } from 'pdf-lib';
-import fontkit from '@pdf-lib/fontkit';
+import {advance,pdfTextWriter} from '#form-font';
 import { normalize, stamps, officeStamps, officeName, kinds, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
-import {attachForm} from './editable-pdf.mjs';
 
 // Each source page retains text from only one band (none/header/label/body),
 // so clipped-out text is not duplicated in selections or screen readers.
-const [reflowBands,exampleCard,fontBytes]=await Promise.all(['reflow-bands.pdf','example-card.jpg','form-jp.ttf'].map(asset));
-const face = fontkit.create(fontBytes);
-const widths = new Map();
-const black = rgb(0, 0, 0);
+let pdfAssets;
 
 // All positions are PDF points from the original MediaBox's TOP left;
 // SVG can use them unchanged. Only the PDF writer flips the y axis.
-function advance(c) {
-  if (!widths.has(c)) {
-    const glyph = face.glyphForCodePoint(c.codePointAt(0));
-    if (!glyph.id) throw issue('glyph',c);
-    widths.set(c, glyph.advanceWidth / face.unitsPerEm);
-  }
-  return widths.get(c);
-}
 const width = s => Array.from(s).reduce((n, c) => n + advance(c), 0);
 
 function wrap(value, size, maxWidth) {
@@ -178,18 +165,20 @@ export async function renderPdf(input,editor) {
   const f = normalize(input);
   if(!f.stampName && ((f.stampNames.includes('小型印') && !f.smallName) || (f.stampNames.includes('その他') && !f.otherName))) throw issue('needStampName');
   const ops = layout(f);
+  pdfAssets??=Promise.all([import('pdf-lib'),import('./editable-pdf.mjs'),asset('reflow-bands.pdf'),asset('example-card.jpg')]).catch(e=>{pdfAssets=undefined;throw e;});
+  const [{PDFDocument,rgb},{attachForm},reflowBands,exampleCard]=await pdfAssets;
+  const black=rgb(0,0,0);
   const doc = await PDFDocument.load(reflowBands, {updateMetadata:false});
   const originals=doc.getPages(), source=originals[0], H=source.getHeight();
   const page=doc.addPage([source.getWidth(),H]);
-  doc.registerFontkit(fontkit);
-  const font = ops.some(o=>o.type==='text') ? await doc.embedFont(fontBytes, {subset:true, features:{liga:false, kern:false}}) : null;
+  const writeText=await pdfTextWriter(doc,ops);
   for (const o of ops) {
     if (o.type === 'slice') {
       const band=await doc.embedPage(originals[o.part],{left:o.x,right:o.x+o.w,bottom:H-o.sy-o.sh,top:H-o.sy});
       page.drawPage(band,{x:o.x,y:H-o.y-o.h,width:o.w,height:o.h});
     }
     if (o.type === 'rect') page.drawRectangle({x:o.x,y:H-o.y-o.h,width:o.w,height:o.h,borderColor:black,borderWidth:o.stroke});
-    if (o.type === 'text') page.drawText(o.text, {x:o.x,y:H-o.y,size:o.size,font,color:black});
+    if (o.type === 'text') writeText(page,o,H-o.y,black);
     if (o.type === 'exampleCard') page.drawImage(await doc.embedJpg(Uint8Array.from(exampleCard)),{x:o.x,y:H-o.y-o.h,width:o.w,height:o.h});
     if (o.type === 'path') page.drawSvgPath(o.d,{x:o.x,y:H-o.y,borderColor:black,borderWidth:0.75});
     if (o.type === 'ellipse') page.drawEllipse({x:o.cx,y:H-o.cy,xScale:o.rx,yScale:o.ry,borderColor:black,borderWidth:0.85});

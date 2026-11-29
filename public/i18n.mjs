@@ -22,7 +22,7 @@ const strings = {
   pdfSchema:['この編集データの形式には対応していません。ツールのバージョンをご確認ください。','不支持此附件格式版本，请检查工具版本。','Unsupported form data version. Check your version of the tool.'],
   pdfSize:['PDFは96 MiBまでです。','PDF 文件不能超过 96 MiB。','The PDF must be at most 96 MiB.'],
   localPrivacy:['入力内容の処理とPDFの作成は、お使いの端末内（ブラウザーとローカルサービス）で行います。入力内容やPDFが本ツールの提供者に送信されることはありません。','表单处理和 PDF 生成都在你的设备上完成（浏览器及本机服务）。填写内容和 PDF 不会发送给工具提供者。','Your browser and the local service on your device process the form and generate the PDF. Neither your entries nor the PDF is sent to the tool provider.'],
-  externalRequests:['ロゴの表示や、外部ページ・画像の読み込み時には、配信元にアクセスします。','加载 Logo 或导入外部网页、图片时，会访问相应来源。','Loading the logo or importing an external page or image contacts its host.'],
+  externalRequests:['オンライン版は必要なフォントを Google から取得します。入力した文字列をフォントのリクエストに含めることはありません。ロゴや外部ページ・画像は各配信元から取得します。','在线版按需向 Google 请求字体，字体请求不包含填写的原文。Logo、外部网页及图片从相应来源加载。','The web edition loads font files from Google as needed. Font requests do not contain your entered text. The logo and external pages or images are loaded from their hosts.'],
   privacyInUrl:['このURLには氏名または電話番号が含まれています。「#」以降も相手に見えるので、そのまま共有しないでください。','当前网址含有姓名或电话，连同 # 后面的内容也会被接收者看到。请勿直接分享完整链接。','This URL contains a name or phone number. Anyone you share it with can see the full address, including anything after #.'],
   about:['このサイトについて','关于本工具','About this tool'],closePanel:['閉じる','关闭','Close'],contact:['連絡先','联系','Contact'],nonCommercial:['本ツールの商用利用は禁止しています。','禁止将本工具用于商业用途。','Commercial use of this tool is prohibited.'],
   usageScope:['日本郵便の様式や印影の利用については、各権利者の条件に従ってください。','使用日本邮政表格或印影时，须遵守相应权利人的条件。','Japan Post forms and postmark images remain subject to their respective rights holders’ terms.'],

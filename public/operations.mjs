@@ -1,4 +1,5 @@
 import {issue} from './i18n.mjs';
+document.fonts.add(new FontFace('FormJP','url(/form-jp.ttf)',{display:'swap'}));
 async function post(path,form) {
   const binary=form instanceof Blob;
   let r; try {
