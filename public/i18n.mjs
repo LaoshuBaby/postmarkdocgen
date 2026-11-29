@@ -1,6 +1,16 @@
 // Japanese is the default. The original document and the form's data keys/values
 // are independent of the language used to describe them.
 export const locales = ['ja','zh','en'];
+export function initialLocale(saved, preferences) {
+  if (locales.includes(saved)) return saved;
+  for (const preference of preferences) {
+    const tag=(preference??'').trim().toLowerCase();
+    if(tag.startsWith('zh')) return 'zh';
+    const primary=tag.split(/[-_]/,1)[0];
+    if(locales.includes(primary)) return primary;
+  }
+  return 'ja';
+}
 const strings = {
   githubHome:['GitHub ホーム（新しいタブで開く）','GitHub 首页（在新标签页打开）','GitHub home (opens in a new tab)'],
   browserImage:['この画像を読み込めません。HTTPS と外部アクセスに対応した画像を指定するか、端末から選択してください。','未能读取图片。请使用允许跨域读取的 HTTPS 图片链接，或从设备选择图片。','Use an HTTPS image that allows cross-origin access, or select an image from your device.'],

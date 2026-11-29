@@ -1,5 +1,5 @@
 import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage} from './model.mjs';
-import {locales,msg,text,issue,problem} from './i18n.mjs';
+import {initialLocale,msg,text,issue,problem} from './i18n.mjs';
 import {layout,resolveForm,openPdf,savePdf,importScenic} from './operations.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 const seal=$('.mast .seal'), logo=new Image(32,32);
@@ -10,9 +10,10 @@ let diagram = '', revision = 0, timer, imageRevision = 0;
 let stampImage = '', stampRevision = 0, stampBusy = false;
 let legacyDetails=null;
 const enabled = $('#stampEnabled'), size = $('#stampSizeCm');
-let lang='ja';
 const storageKey='oshiin.language', notices=new Map();
-try { const saved=localStorage.getItem(storageKey); if(locales.includes(saved)) lang=saved; } catch {}
+let savedLanguage;
+try { savedLanguage=localStorage.getItem(storageKey); } catch {}
+let lang=initialLocale(savedLanguage,[...(navigator.languages??[]),navigator.language]);
 function announce(id,notice,error=false) {
   notices.set(id,notice); $(id).textContent=text(lang,notice); $(id).classList.toggle('error',error);
 }
