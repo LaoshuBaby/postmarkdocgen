@@ -9,21 +9,22 @@
     <button type="button" value="en" lang="en" aria-pressed="false">English</button>
     <button type="button" value="zh" lang="zh-CN" aria-pressed="false">中文</button>
   </div>
-  <a class="github-home" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="sr-only" data-t="githubHome">GitHub ホーム（新しいタブで開く）</span>
-    <!-- Primer Octicons, MIT License. Copyright (c) 2026 GitHub Inc.
-    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. -->
-    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
-  </a>
   <div id="about"><button type="button" id="aboutToggle" aria-controls="aboutPanel" aria-expanded="false"><span aria-hidden="true">?</span><span class="sr-only" data-t="about">このサイトについて</span></button>
     <aside id="aboutPanel" hidden><div class="about-toolbar"><button type="button" id="aboutClose"><span aria-hidden="true">×</span><span class="sr-only" data-t="closePanel">閉じる</span></button></div>
       <p data-t="localPrivacy">入力内容の処理とPDFの作成は、お使いの端末内（ブラウザーとローカルサービス）で行います。入力内容やPDFが本ツールの提供者に送信されることはありません。</p>
       <p data-t="externalRequests">オンライン版は必要なフォントを Google から取得します。入力した文字列をフォントのリクエストに含めることはありません。ロゴや外部ページ・画像は各配信元から取得します。</p>
       <p data-t="nonCommercial">本ツールの商用利用は禁止しています。</p><p data-t="usageScope">日本郵便の様式や印影の利用については、各権利者の条件に従ってください。</p>
+      <p><strong data-t="version">バージョン（Git commit）</strong><code id="gitCommit" data-t="unknownRevision">不明</code></p>
       <hr>
       <footer><strong data-t="contact">連絡先</strong><p>Email: <a href="mailto:laoshubaby@protonmail.com">laoshubaby@protonmail.com</a></p><p>GitHub: <a href="https://github.com/laoshubaby" target="_blank" rel="noopener noreferrer">@laoshubaby</a></p></footer>
     </aside>
-  </div></div>
+  </div>
+  <a class="github-home" href="https://github.com/" target="_blank" rel="noopener noreferrer"><span class="sr-only" data-t="githubHome">GitHub ホーム（新しいタブで開く）</span>
+    <!-- Primer Octicons, MIT License. Copyright (c) 2026 GitHub Inc.
+    Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE. -->
+    <svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656"/></svg>
+  </a></div>
 </header>
 <main>
   <section class="controls" aria-labelledby="formTitle">
@@ -33,7 +34,7 @@
         <label><input id="stampEnabled" type="checkbox"> <span data-t="enable">印影見本の枠を追加</span></label>
         <div id="stampTools" hidden>
           <label for="stampSizeCm"><span data-t="size">枠の一辺（cm）</span> <small>2–4.5</small></label>
-          <input id="stampSizeCm" type="number" min="2" max="4.5" step="any" value="3" required disabled>
+          <input id="stampSizeCm" type="number" min="2" max="4.5" step="any" value="3" disabled>
           <span class="label"><span data-t="image">印影の画像</span> <small data-t="fit">縦横比を保って中央に配置</small></span>
           <input id="stampFile" type="file" hidden accept="image/png,image/jpeg,image/webp">
           <div class="actions"><button type="button" id="chooseStamp" data-t="choose">画像を選択</button><button type="button" id="pasteStamp" data-t="paste">クリップボードから貼り付け</button><button type="button" id="removeStamp" data-t="remove" hidden>画像を取り除く</button></div>
@@ -51,7 +52,7 @@
         <span class="label" id="stampsLabel"><span data-t="names">日付印の名称</span> <small data-t="multi">複数選択可。選んだ項目に丸が付きます。</small></span>
         <div id="stampNames" class="options" role="group" aria-labelledby="stampsLabel"></div>
         <label for="postOffice"><span data-t="postOffice">郵便局名</span> <small data-t="officeHint">「郵便局」は省略できます</small></label><input id="postOffice" name="postOffice" type="text">
-        <label for="stampName"><span data-t="stampName">印名</span> <small data-t="stampNameHint">小型印・その他を選んだ場合は必須</small></label><textarea class="stamp-name" id="stampName" name="stampName" rows="1"></textarea>
+        <label for="stampName"><span data-t="stampName">印名</span> <small data-t="stampNameHint">任意。空欄のままPDFを保存できます</small></label><textarea class="stamp-name" id="stampName" name="stampName" rows="1"></textarea>
         <span class="label" id="impressionLabel" data-t="impression">押印の種類</span>
         <div class="options" id="impressionGroup" role="radiogroup" aria-labelledby="impressionLabel"></div>
         <button type="button" class="link" id="clearKind" data-t="clearKind" hidden>選択を解除</button>

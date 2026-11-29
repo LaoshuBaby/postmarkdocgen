@@ -16,3 +16,7 @@ export const resolveForm=f=>post('resolve',f).then(r=>r.json());
 export const importScenic=url=>post('import-scenic',{url}).then(r=>r.json());
 export const openPdf=file=>post('open-pdf',file).then(r=>r.json());
 export const savePdf=(f,editor)=>post('pdf',{...f,editor}).then(r=>r.blob());
+export async function currentCommit() {
+  const r=await fetch('/api/version');
+  return r.ok ? (await r.json()).gitCommit : null;
+}

@@ -8,6 +8,7 @@ import {readFormPdf,sourceFields} from './editable-pdf.mjs';
 import {resolveForm} from './imports.mjs';
 import {locales,msg,text,problem} from './public/i18n.mjs';
 import {importScenic} from './scenic.mjs';
+import {currentCommit} from './platform.mjs';
 
 const files = new Map([
   ['/', ['public/index.html','text/html; charset=utf-8']],
@@ -45,6 +46,9 @@ export function createServer() {
         res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data: https://laoshubaby.oss-cn-beijing.aliyuncs.com/static/img/; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
         if (pathname === '/original.svg' || pathname === '/form-jp.ttf') res.setHeader('Cache-Control','private, max-age=300');
         res.writeHead(200,{'Content-Type':type}); res.end(bytes); return;
+      }
+      if (req.method === 'GET' && pathname === '/api/version') {
+        res.writeHead(200,{'Content-Type':'application/json'}); res.end(JSON.stringify({gitCommit:await currentCommit()})); return;
       }
       const pdf = pathname === '/api/pdf';
       const scenic=pathname==='/api/import-scenic';

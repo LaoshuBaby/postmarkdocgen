@@ -163,7 +163,6 @@ export function layout(input) {
 
 export async function renderPdf(input,editor) {
   const f = normalize(input);
-  if(!f.stampName && ((f.stampNames.includes('小型印') && !f.smallName) || (f.stampNames.includes('その他') && !f.otherName))) throw issue('needStampName');
   const ops = layout(f);
   pdfAssets??=Promise.all([import('pdf-lib'),import('./editable-pdf.mjs'),asset('reflow-bands.pdf'),asset('example-card.jpg')]).catch(e=>{pdfAssets=undefined;throw e;});
   const [{PDFDocument,rgb},{attachForm},reflowBands,exampleCard]=await pdfAssets;

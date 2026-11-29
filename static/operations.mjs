@@ -1,5 +1,6 @@
 export {resolveForm} from '../imports.mjs';
 export {importScenic} from '../scenic.mjs';
+export {currentCommit} from './platform.mjs';
 export async function layout(f) {
   const [{layout},{preparePreview}]=await Promise.all([import('../render.mjs'),import('./form-font.mjs')]);
   const ops=layout(f); preparePreview(ops); return ops;

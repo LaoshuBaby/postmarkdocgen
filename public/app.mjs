@@ -1,13 +1,13 @@
 import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage} from './model.mjs';
 import {initialLocale,msg,text,issue,problem} from './i18n.mjs';
-import {layout,resolveForm,openPdf,savePdf,importScenic} from './operations.mjs';
+import {layout,resolveForm,openPdf,savePdf,importScenic,currentCommit} from './operations.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
 const seal=$('.mast .seal'), logo=new Image(32,32);
 logo.alt=''; logo.className='mast-logo'; logo.referrerPolicy='no-referrer';
 logo.src=seal.dataset.logo;
 logo.decode().then(()=>seal.replaceWith(logo)).catch(()=>{}); // Keep the framed 印 until a usable image is ready.
 let diagram = '', revision = 0, timer, imageRevision = 0;
-let stampImage = '', stampRevision = 0, stampBusy = false;
+let stampImage = '', stampRevision = 0;
 let legacyDetails=null;
 const enabled = $('#stampEnabled'), size = $('#stampSizeCm');
 const storageKey='oshiin.language', notices=new Map();
@@ -46,6 +46,9 @@ for(const btn of document.querySelectorAll('#language button')) btn.onclick=()=>
 function about(open) { $('#aboutPanel').hidden=!open; $('#aboutToggle').setAttribute('aria-expanded',String(open)); }
 $('#aboutToggle').onclick=()=>about($('#aboutPanel').hidden);
 $('#aboutClose').onclick=()=>{about(false);$('#aboutToggle').focus();};
+Promise.resolve().then(currentCommit).then(hash=>{
+  if(hash) { $('#gitCommit').removeAttribute('data-t'); $('#gitCommit').textContent=hash; }
+}).catch(()=>{});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#aboutPanel').hidden) $('#aboutClose').click();});
 document.addEventListener('click',e=>{if(!$('#aboutPanel').hidden&&!$('#about').contains(e.target)) about(false);});
 function stampControls() {
@@ -77,7 +80,7 @@ function setForm(data) {
     ? {stampName:'',smallName:v.smallName,otherName:v.otherName} : null;
   for (const key of keys) {
     if (key==='diagram') { diagram=v.diagram; ++imageRevision; $('#diagramFile').value=''; $('#removeImage').hidden=!diagram; }
-    else if (key==='stampImage') { ++stampRevision; stampBusy=false; stampImage=v.stampImage; $('#stampFile').value=''; stampNotice(''); }
+    else if (key==='stampImage') { ++stampRevision; stampImage=v.stampImage; $('#stampFile').value=''; stampNotice(''); }
     else if (key==='stampSizeCm') { enabled.checked=!!v.stampSizeCm; size.value=v.stampSizeCm || 3; stampControls(); }
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
     else if (key==='stampName') fields.stampName.value=displayStampName(v);
@@ -95,9 +98,8 @@ function fitNameInputs() {
 window.addEventListener('resize',fitNameInputs);
 function values() {
   const data=new FormData($('#form'));
-  if (enabled.checked && !size.validity.valid) throw issue('sizeRange');
   return normalize({...Object.fromEntries(data),...legacyDetails,stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:$('#examplePosition').value,
-    stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? size.value : ''});
+    stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? (size.validity.valid && size.value ? size.value : 3) : ''});
 }
 function paint(ops, form) {
   const ns='http://www.w3.org/2000/svg', frag=document.createDocumentFragment();
@@ -133,14 +135,14 @@ function refresh() {
   },90);
 }
 $('#form').addEventListener('input',e=>{if(e.target===fields.stampName){legacyDetails=null;fitNameInputs();} if (e.target.type!=='file') refresh();});
-enabled.oninput=()=>{ ++stampRevision; stampBusy=false; stampControls(); stampNotice(''); };
-$('#removeStamp').onclick=()=>{ ++stampRevision; stampBusy=false; stampImage=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
+enabled.oninput=()=>{ ++stampRevision; stampControls(); stampNotice(''); };
+$('#removeStamp').onclick=()=>{ ++stampRevision; stampImage=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
 $('#chooseStamp').onclick=()=>$('#stampFile').click();
 $('#chooseDiagram').onclick=()=>$('#diagramFile').click();
 const stampTypes=['image/png','image/jpeg','image/webp'];
 async function loadStamp(getSource, scenic=false) {
   const report=scenic?(m,err)=>announce('#scenicStatus',m,err):stampNotice;
-  const job=++stampRevision; stampBusy=true; report(scenic?'scenicLoading':'reading');
+  const job=++stampRevision; report(scenic?'scenicLoading':'reading');
   try {
     const source=await getSource();
     let src;
@@ -159,7 +161,7 @@ async function loadStamp(getSource, scenic=false) {
     if(scenic) { fields.postOffice.value=source.postOffice; $('#stampNames input[value="風景印"]').checked=true; $('#stampFile').value=''; stampNotice('added'); }
     stampControls(); refresh(); report(scenic?msg('scenicDone',source.postOffice):'added');
   } catch(e) { if(job===stampRevision) report(problem(e),true); }
-  finally { if(job===stampRevision) stampBusy=false; else if(scenic) report(''); }
+  finally { if(job!==stampRevision && scenic) report(''); }
 }
 $('#scenicImport').onsubmit=async e=>{
   e.preventDefault(); const btn=$('#loadScenic'), url=$('#scenicUrl').value.trim(); btn.disabled=true;
@@ -229,7 +231,7 @@ $('#jsonFile').onchange=async e=>{
   catch(err){status(msg('importFailed',problem(err)),true);} finally{e.target.value='';}
 };
 $('#form').onsubmit=async e=>{
-  e.preventDefault(); if(stampBusy) { status('wait'); return; } const btn=$('#pdf'); btn.disabled=true; status('saving');
+  e.preventDefault(); const btn=$('#pdf'); btn.disabled=true; status('saving');
   try {
     const f=values(), editor={scenicUrl:$('#scenicUrl').value,imageUrl:$('#imageUrl').value};
     if(!enabled.checked) editor.hiddenStamp={stampImage,stampSizeCm:size.validity.badInput?'':size.value};

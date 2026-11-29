@@ -6,6 +6,16 @@ import { PDFDocument } from 'pdf-lib';
 import { createServer } from '../server.mjs';
 import { layout, renderPdf } from '../render.mjs';
 import {normalize,pdfFilename} from '../public/model.mjs';
+import {readFormPdf} from '../editable-pdf.mjs';
+import {currentCommit} from '../platform.mjs';
+
+test('version endpoint reports the current repository commit',async t=>{
+  const app=createServer(); app.listen(0,'127.0.0.1'); await once(app,'listening');
+  t.after(()=>new Promise(resolve=>app.close(resolve)));
+  const res=await fetch(`http://127.0.0.1:${app.address().port}/api/version`);
+  assert.equal(res.status,200); assert.equal(res.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await res.json(),{gitCommit:await currentCommit()});
+});
 
 test('blank and filled forms retain A4; prefill and JSON produce identical one-page output', async t => {
   const app = createServer(); app.listen(0, '127.0.0.1'); await once(app, 'listening');
@@ -87,9 +97,14 @@ test('both standard date stamps follow the scenic stamp and share its office ann
   assert.ok(ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
 });
 
-test('a pictorial-only request identifies both office and postmark; only named types require a name on export',async()=>{
+test('pictorial and other postmarks export with optional names and retain selections for editing',async()=>{
   const f={postOffice:'見本',stampNames:['小型印']};
   assert.equal(printedText({...f,stampName:'花まつり'}),plainChoices.replace('小型印','小型印（花まつり）')+'取扱局：見本郵便局');
-  await assert.rejects(renderPdf(f),e=>e.notice?.key==='needStampName');
-  await assert.rejects(renderPdf({stampNames:['その他'],stampName:'　'}),e=>e.notice?.key==='needStampName');
+  for(const input of [f,{stampNames:['その他'],stampName:'　'},{stampNames:['小型印','その他'],smallName:'以前の小型印'},
+    {stampNames:['風景印','普通日付印（和文）','普通日付印（欧文）','小型印','その他']}]) {
+    const bytes=await renderPdf(input), doc=await PDFDocument.load(bytes);
+    assert.equal(doc.getPageCount(),1);
+    assert.deepEqual(doc.getPage(0).getSize(),{width:595.32,height:841.92});
+    assert.deepEqual((await readFormPdf(bytes)).form,normalize(input));
+  }
 });
