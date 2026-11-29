@@ -7,6 +7,7 @@ import fontkit from '@pdf-lib/fontkit';
 
 const path=file=>fileURLToPath(new URL(file,import.meta.url));
 const out=path('./dist/');
+const site=new URL('https://postmarkdocgen.laoshubaby.moe/');
 // The browser needs glyph advances (not outlines) to wrap text. Coalesce
 // consecutive codepoints with equal widths; keep gaps so missing glyphs still warn.
 const face=fontkit.create(await readFile(path('assets/form-jp.ttf'))), metrics=[];
@@ -31,4 +32,7 @@ html=html.replace('data-t="localPrivacy"','data-t="webPrivacy"').replace(text('j
 await writeFile(path('dist/index.html'),html);
 for(const file of ['public/style.css',...['reflow-bands.pdf','form-jp.ttf','example-card.jpg','original.svg','OFL.txt','favicon.ico','favicon.png','apple-touch-icon.png'].map(f=>'assets/'+f)])
   await copyFile(path(file),path('dist/'+file.split('/').pop()));
+// The language switch and all prefilled forms share a single public page.
+await writeFile(path('dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site.href}</loc></url>\n</urlset>\n`);
+await writeFile(path('dist/robots.txt'),`User-agent: *\nAllow: /\nDisallow: /imports/\nDisallow: /api/\n\nSitemap: ${new URL('sitemap.xml',site).href}\n`);
 console.log('Built dist/');
