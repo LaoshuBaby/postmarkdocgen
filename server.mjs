@@ -20,6 +20,7 @@ const files = new Map([
   ['/favicon.ico',['assets/favicon.ico','image/x-icon']],
   ['/favicon.png',['assets/favicon.png','image/png']],
   ['/apple-touch-icon.png',['assets/apple-touch-icon.png','image/png']],
+  ['/og-image.png',['assets/og-image.png','image/png']],
   ['/original.svg',['assets/original.svg','image/svg+xml']],
   ['/example-card.jpg',['assets/example-card.jpg','image/jpeg']],
   ['/form-jp.ttf',['assets/form-jp.ttf','font/ttf']]
