@@ -76,3 +76,9 @@ URL 参数须做 URL 编码（尤其 `+`、`&`、换行及 base64）；也可用
 ```powershell
 curl.exe --fail -H "Content-Type: application/json" --data-binary "@example.json" "http://127.0.0.1:4173/api/pdf" -o "结果.pdf"
 ```
+
+## 许可
+
+本项目的代码和文档按 [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）授权。修改后再发布，或改动后搭成网站供他人使用，都须按同一许可证公开完整源码。
+
+内置字体 `assets/form-jp.ttf`（Noto Sans JP）按 [SIL Open Font License 1.1](assets/OFL.txt) 授权，见 [`assets/FONT.md`](assets/FONT.md)。

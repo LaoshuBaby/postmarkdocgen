@@ -1,47 +1,62 @@
-# 线上站点维护
+# 部署说明
 
-**地址：** <https://postmarkdocgen.laoshubaby.moe/>。Cloudflare 仅做 DNS：该子域的 A 记录指向 `202.182.104.7`。现有入口 Caddy 管 HTTPS 和证书续期；`edge.caddy` 是它为本站增加的唯一站点块。独立的 `postmarkdocgen` 容器只监听 `127.0.0.1:14173`。
+线上版是纯静态网页：`npm run build` 生成的 `dist/` 由一个 Caddy Docker 容器提供，前面再挂一个负责 HTTPS 的反向代理。表单、预览和 PDF 都在浏览器里处理，服务器不保存用户数据。
 
-## 更新网页
+## 结构
 
-`npm run build` 或 `pnpm run build` 会将 OSS Logo 制作的 `favicon.ico`、`favicon.png`、`apple-touch-icon.png` 复制到 `dist/` 根目录，并根据 `build.mjs` 的 `site` 自动生成 `robots.txt`、`sitemap.xml` 和 `CNAME`。站点地图只列公开首页，不包含预填链接。`CNAME` 的内容是 `postmarkdocgen.laoshubaby.moe`，用于识别该文件的静态托管平台；DNS 仍由现有配置管理。
-
-静态版按需从 Google `fonts.gstatic.com` 加载 Noto Sans JP 分片用于预览和 PDF，仅导出时缺少可用分片才请求本站的 `form-jp.ttf` 作为备用。保留该文件随 `dist/` 发布；正常首屏不会请求它。字体请求不带表单文字，沿用现有 CSP 即可。
-
-1. 本机项目目录执行 `npm ci`、`npm run build`。上传的是 **`dist/` 的内容**，不上传仓库、依赖或密钥。
-2. SSH 登录服务器，在 `/opt/postmarkdocgen/site/releases/` **新建**一个版本目录（可用 Git 短哈希），把 `dist/` 内容传进去。确认里面直接有 `index.html`，目录权限为 `0755`、文件可读。
-3. 在服务器执行下面的命令，将 `新版本` 换成实际目录名。切换网页不需要重启容器。回滚时把同一命令里的版本换成上一个即可。
-
-```sh
-cd /opt/postmarkdocgen/site
-v=新版本
-test -r "releases/$v/index.html" && ln -s "releases/$v" current.next && mv -Tf current.next current
-curl -fsS https://postmarkdocgen.laoshubaby.moe/ -o /dev/null && echo OK
+```
+访客 ──HTTPS──▶ 入口反向代理（证书、域名）──▶ 127.0.0.1:14173 本站 Caddy 容器 ──▶ site/current/（dist 的内容）
 ```
 
-预览、PDF 导出和重开只用静态文件；`/api/pdf` 等是本机 Node 版的接口。线上 Caddy 另外提供一个只读的日本邮政风景印导入路由（仅指定详情和戳图路径）。自选图片链接须为允许跨域读取的 HTTPS 地址；其他图片可以直接选文件或粘贴。
+| 文件 | 作用 |
+|---|---|
+| `compose.yaml` | 本站容器。只读根文件系统、去掉全部 capability、非 root 用户、限内存和 CPU；挂载 `Caddyfile`、`site/` 和日志目录 |
+| `Caddyfile` | 本站 Caddy 配置：只监听本机 14173 端口、安全响应头（CSP 等）、访问日志，以及日本邮政风景印导入的只读转发路由 |
+| `edge.caddy` | 入口 Caddy 的站点块示例，把域名转发到 14173。换成自己的域名后追加到入口配置 |
 
-## 日志和容器
+风景印导入路由只转发两类路径：详情页（`/imports/jp/detail/<数字 id>`）和戳图（`/imports/jp/kitte_hagaki/stamp/preview/img/fuke/…`）。请求头全部去掉，不带 Cookie。
 
-```sh
-cd /opt/postmarkdocgen
-docker compose ps
-tail -f /var/log/postmarkdocgen/access.json
-tail -f /var/log/postmarkdocgen/runtime.json
-```
+## 首次搭建
 
-这是宿主机目录。访问日志为每行一条 JSON：`request.client_ip` 是访客 IP，`ua` 是 User-Agent，另有时间、路径、状态码和耗时。访问日志省略查询串及原始请求头。访问日志和运行日志持续追加，不自动轮转或清理；可用 `df -h /var/log` 查看剩余空间。**保持 Cloudflare 为“仅 DNS”**：如果将来开启代理，须重新配置入口的可信代理，否则记到的是 Cloudflare 的 IP。
+1. 准备一台装有 Docker Compose 的服务器，以及一个已经在跑的 HTTPS 反向代理（Caddy、nginx 等都可以）。
+2. 在服务器上建一个项目目录，例如 `/opt/postmarkdocgen`，放入 `compose.yaml` 和 `Caddyfile`，再建 `site/releases/`。
+3. 建日志目录，属主设为容器用户 `65532`：
 
-## 需要重建时
+   ```sh
+   install -d -m 0750 -o 65532 -g 65532 /var/log/postmarkdocgen
+   ```
 
-将本目录的 `compose.yaml`、`Caddyfile` 放在服务器 `/opt/postmarkdocgen/`，确认 `site/current` 指向完整版本。只操作这个 Compose 项目：
+4. 按下面「发布新版本」放入第一个版本，然后启动容器：
 
-```sh
-cd /opt/postmarkdocgen
-install -d -m 0750 -o 65532 -g 65532 /var/log/postmarkdocgen
-docker compose run --rm --no-deps web caddy validate --config /etc/caddy/Caddyfile
-docker compose up -d --force-recreate --no-deps web
-curl -fsS http://127.0.0.1:14173/ -o /dev/null && echo OK
-```
+   ```sh
+   docker compose run --rm --no-deps web caddy validate --config /etc/caddy/Caddyfile
+   docker compose up -d
+   curl -fsS http://127.0.0.1:14173/ -o /dev/null && echo OK
+   ```
 
-公网入口文件是 `/opt/tabemiru/src/deploy/Caddyfile`，已有本站路由，平时更新无需修改。若重建入口，只追加 `edge.caddy` 的站点块；先 `caddy validate` 再 `caddy reload`（在 `tabemiru-caddy-1` 中执行）。入口按单文件挂载，编辑需保留 inode。撤下本站时只移除本站块并热加载，再删除本站 A 记录。首次接入前的文件备份在 `/opt/postmarkdocgen/edge-before.caddy`，不要用旧备份覆盖以后新增的站点。
+5. 在入口代理加上本站的转发（Caddy 可参考 `edge.caddy`），把域名解析到服务器。
+6. 把 `build.mjs` 里的 `site` 改成自己的域名，它会用来生成 `robots.txt`、`sitemap.xml` 和 `CNAME`。`public/index.html` 里的 canonical 和 OG 地址也一起改。
+
+## 发布新版本
+
+1. 在本机项目目录执行 `npm ci`、`npm run build`。上传的是 **`dist/` 里的内容**，不是整个仓库。
+2. 在服务器的 `site/releases/` 下**新建**一个版本目录（例如用 Git 短哈希命名），把 `dist/` 的内容传进去。确认目录里直接就有 `index.html`，文件对容器可读。
+3. 用符号链接原子切换，不需要重启容器：
+
+   ```sh
+   cd /opt/postmarkdocgen/site
+   v=新版本目录名
+   test -r "releases/$v/index.html" && ln -s "releases/$v" current.next && mv -Tf current.next current
+   ```
+
+回滚时把 `v` 换成上一个版本目录，再执行同一条命令。旧版本目录保留着就能随时切回。
+
+## 日志
+
+访问日志和运行日志写在宿主机的 `/var/log/postmarkdocgen/access.json` 和 `runtime.json`，每行一条 JSON。访问日志记录访客 IP（`request.client_ip`）、User-Agent（`ua`）、时间、路径、状态码和耗时，不记查询串和原始请求头。两个日志都只追加、不自动轮转，用 `df -h /var/log` 留意空间。
+
+本站 Caddy 只信任来自 `127.0.0.1` 的 `X-Forwarded-For`。如果在入口前再加 CDN 代理，要在入口配置可信代理，否则日志里记到的是 CDN 的 IP。
+
+## 本机版
+
+不部署也能用：`npm start`（或 `run.bat` / `run.sh`）启动 `server.mjs`，在 `http://127.0.0.1:4173/` 使用，另外提供 `/api/pdf` 等接口。详见根目录 README。
