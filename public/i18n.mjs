@@ -12,7 +12,7 @@ export function initialLocale(saved, preferences) {
   return 'ja';
 }
 const strings = {
-  githubHome:['GitHub ホーム（新しいタブで開く）','GitHub 首页（在新标签页打开）','GitHub home (opens in a new tab)'],
+  githubHome:['GitHub リポジトリ（新しいタブで開く）','GitHub 仓库（在新标签页打开）','GitHub repository (opens in a new tab)'],
   browserImage:['この画像を読み込めません。HTTPS と外部アクセスに対応した画像を指定するか、端末から選択してください。','未能读取图片。请使用允许跨域读取的 HTTPS 图片链接，或从设备选择图片。','Use an HTTPS image that allows cross-origin access, or select an image from your device.'],
   webPrivacy:['入力・PDFの作成と再編集はブラウザー内で行います。リンクを作るときは個人情報を「?」以降に含めないでください。アクセスログにはIPとブラウザー情報が記録されます。','填写、生成及重开 PDF 都在浏览器内完成。请勿在网址的 ? 查询参数里放个人信息。访问日志记录 IP 和浏览器信息。','Form editing, PDF creation and reopening happen in your browser. Keep personal data out of URL query strings. Access logs record IP and browser information.'],
   openPdf:['PDF を開く','打开 PDF','Open PDF'], pdfAttachmentHint:['保存したPDFには、再編集用の入力データと画像が含まれます。','保存的 PDF 内含可恢复的表单数据和图片。','Saved PDFs include the form data and images for editing.'],
@@ -27,6 +27,7 @@ const strings = {
   about:['このサイトについて','关于本工具','About this tool'],closePanel:['閉じる','关闭','Close'],contact:['連絡先','联系','Contact'],nonCommercial:['本ツールの商用利用は禁止しています。','禁止将本工具用于商业用途。','Commercial use of this tool is prohibited.'],
   version:['バージョン（Git commit）','当前版本（Git commit）','Version (Git commit)'],
   usageScope:['日本郵便の様式や印影の利用については、各権利者の条件に従ってください。','使用日本邮政表格或印影时，须遵守相应权利人的条件。','Japan Post forms and postmark images remain subject to their respective rights holders’ terms.'],
+  unaffiliated:['本ツールは日本郵便株式会社とは一切関係ありません。風景印などの印影の著作権は日本郵便株式会社に帰属します。','本工具与日本邮政株式会社没有任何关系。风景印等印影的著作权归日本邮政株式会社所有。','This tool is not affiliated with Japan Post Co., Ltd. Copyright in scenic and other postmark designs belongs to Japan Post Co., Ltd.'],
   linkFormat:['URL の形式','链接格式','URL format'],
   imageUrl:['印影の画像 URL','戳样图片链接','Postmark image URL'],loadImageUrl:['URL から読み込む','从链接载入','Load from URL'], imageLink:['公開されている PNG / JPEG の画像 URL を確認してください。','请检查是否为公网可访问的 PNG / JPEG 图片直链。','Check that the URL points to a publicly accessible PNG or JPEG.'],
   scenicImport:['日本郵便の風景印を取り込む','从日本邮政导入风景戳','Import a Japan Post scenic postmark'],
