@@ -10,6 +10,7 @@ let diagram = '', revision = 0, timer, imageRevision = 0;
 let stampImage = '', stampSourceUrl = '', stampRevision = 0;
 let legacyDetails=null;
 const enabled = $('#stampEnabled'), size = $('#stampSizeCm');
+const openPdfButton=$('#openPdf'), pdfFile=$('#pdfFile');
 const storageKey='oshiin.language', notices=new Map();
 let savedLanguage;
 try { savedLanguage=localStorage.getItem(storageKey); } catch {}
@@ -39,6 +40,7 @@ function applyLanguage() {
   $('#language').setAttribute('aria-label',text(lang,'language'));
   for(const btn of document.querySelectorAll('#language button')) btn.setAttribute('aria-pressed',String(btn.value===lang));
   for(const node of document.querySelectorAll('[data-t]')) node.textContent=text(lang,node.dataset.t);
+  openPdfButton.title=text(lang,'dropPdf');
   $('#instructions').placeholder=text(lang,'placeholder'); $('#paper').setAttribute('aria-label',text(lang,'previewAria'));
   for (const [id,notice] of notices) $(id).textContent=text(lang,notice);
 }
@@ -204,9 +206,25 @@ $('#diagramFile').onchange=async e=>{
   } catch(err){if(id===imageRevision) { e.target.value=''; status(problem(err),true); }}
 };
 $('#import').onclick=()=>$('#jsonFile').click();
-$('#openPdf').onclick=()=>$('#pdfFile').click();
-$('#pdfFile').onchange=async e=>{
-  const file=e.target.files[0]; if(!file) return; const job=++stampRevision;
+openPdfButton.onclick=()=>pdfFile.click();
+pdfFile.onchange=()=>{
+  const file=pdfFile.files[0]; pdfFile.value='';
+  if(file) loadPdf(file);
+};
+openPdfButton.ondragover=e=>{
+  if(!e.dataTransfer.types.includes('Files')) return;
+  e.preventDefault(); e.dataTransfer.dropEffect='copy';
+  openPdfButton.classList.add('drag-over');
+};
+openPdfButton.ondragleave=()=>openPdfButton.classList.remove('drag-over');
+openPdfButton.ondrop=e=>{
+  e.preventDefault(); openPdfButton.classList.remove('drag-over');
+  const files=e.dataTransfer.files;
+  if(files.length!==1 || (files[0].type!=='application/pdf' && !/\.pdf$/i.test(files[0].name))) return status('pickPdf',true);
+  loadPdf(files[0]);
+};
+async function loadPdf(file) {
+  const job=++stampRevision;
   $('#form').inert=true; $('#scenicImport').inert=true;
   try {
     if(file.size>pdfLimit) throw issue('pdfSize');
@@ -220,8 +238,8 @@ $('#pdfFile').onchange=async e=>{
     }
     announce('#scenicStatus',''); refresh(); status(msg('pdfOpened',s.gitCommit?.slice(0,12)??msg('unknownRevision')));
   } catch(err){status(msg('importFailed',problem(err)),true);}
-  finally { $('#form').inert=false; $('#scenicImport').inert=false; e.target.value=''; }
-};
+  finally { $('#form').inert=false; $('#scenicImport').inert=false; }
+}
 async function importForm(raw) {
   const job=++stampRevision; let f=raw;
   if(raw?.scenicUrl || webImage(raw?.stampImage)) {

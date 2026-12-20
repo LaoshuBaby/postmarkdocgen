@@ -14,3 +14,4 @@ textarea.stamp-name{display:block;min-height:0;resize:none;overflow:hidden;overf
 #gitCommit{display:block;overflow-wrap:anywhere;font-size:12px}
 .github-home{display:grid;place-items:center;color:white;width:32px;height:32px;border-radius:50%}.github-home:hover{background:#40594e}.github-home:focus-visible{outline:2px solid #f0d1ad;outline-offset:2px}
 .form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.form-actions button[type=button]{font-size:14px;padding:8px 6px}.form-actions .primary{grid-column:1/-1;min-height:44px;font-size:16px}
+#openPdf.drag-over{background:#e0e9dd;border-color:#375348;outline:2px dashed #375348;outline-offset:2px}
