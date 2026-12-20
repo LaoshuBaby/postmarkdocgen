@@ -105,7 +105,7 @@ function flexibleNames(f, ops, tableOffset, size=10.5) {
     // Route the leader around the stamp rather than through the denomination.
     const curve=dy<0?'Q35 -22':f.examplePosition==='left'?'C-3 56 76 70':f.examplePosition==='bottom-left'?'C32 20 66 7':'Q20 -30';
     ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 ${curve} ${294-cx} ${375-cy}`});
-    caption('押印してください。',298.97,378.65,10.56);
+    caption('こちらにご押印をお願いいたします。',298.97,378.65,10.56);
   }
   slice(0,471.43,767.976-471.43,471.43+grow-reclaimed,767.976-471.43-lost+reclaimed);
   slice(0,767.976,1,767.976+grow-lost);                   // keep bottom rule thickness
