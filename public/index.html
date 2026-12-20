@@ -79,6 +79,10 @@
         <span class="label"><span data-t="diagram">押印位置の図</span> <small data-t="diagramHint">PNG / JPEG、3 MiB まで</small></span>
         <button type="button" id="chooseDiagram" data-t="choose">画像を選択</button><input type="file" hidden id="diagramFile" accept="image/png,image/jpeg"><button hidden class="link" type="button" id="removeImage" data-t="removeDiagram">位置図を取り除く</button>
       </fieldset>
+      <details class="pdf-options">
+        <summary data-t="pdfOptions">PDF のオプション</summary>
+        <label><input id="showCredit" type="checkbox"> <span data-t="showCredit">右下に作成ツール名を表示</span></label>
+      </details>
       <div class="form-actions"><button type="button" id="openPdf" data-t="openPdf">PDF を開く</button><button type="button" id="import" data-t="import">JSON を読み込む</button><button class="primary" type="submit" id="pdf" data-t="save">PDF を保存</button></div>
       <input type="file" hidden id="pdfFile" accept=".pdf,application/pdf"><input type="file" hidden id="jsonFile" accept=".json,application/json">
       <small data-t="pdfAttachmentHint">保存したPDFには、再編集用の入力データと画像が含まれます。</small>

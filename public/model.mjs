@@ -2,7 +2,7 @@ import {issue} from './i18n.mjs';
 export const officeStamps = ['風景印','普通日付印（和文）','普通日付印（欧文）'];
 export const stamps = [...officeStamps,'小型印','その他'];
 export const kinds = ['記念押印', '引受消印'];
-export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition'];
+export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition','showCredit'];
 export const inputKeys = [...keys,'smallName','otherName']; // legacy JSON, URL and CLI inputs
 export const sourceKeys = [...inputKeys,'scenicUrl'];
 export const webImage=v=>typeof v==='string' && /^https?:\/\//i.test(v);
@@ -47,9 +47,9 @@ export function normalize(source = {}) {
   const form = {};
   for (const key of inputKeys) {
     let v = source[key] ?? '';
-    if(key==='showExample') {
+    if(key==='showExample' || key==='showCredit') {
       if (![true,false,'','true','false'].includes(v)) throw issue('enum',key,'true / false');
-      form[key]=v!==false && v!=='false'; continue;
+      form[key]=v==='' ? key==='showExample' : v===true || v==='true'; continue;
     }
     if(key==='examplePosition') {
       if(!['','corner','bottom-left','right','below'].includes(v)) throw issue('enum',key,'corner / bottom-left / right / below');

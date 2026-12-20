@@ -56,6 +56,7 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 | `diagram` | `data:image/png;base64,…` 或 `data:image/jpeg;base64,…`，最多 3 MiB，PNG 最多 1600 万像素。图片保持比例，置于说明下方；无说明时独占底栏 |
 | `stampImage` | 左上角戳样。可传公网 HTTP(S) PNG/JPEG 图片直链、`data:image/png;base64,…` / `data:image/jpeg;base64,…`，或 PNG/JPEG 的纯 Base64。最多 3 MiB，CLI 还接受本地文件路径 |
 | `stampSizeCm` | 正方形外框的边长，2 至 4.5 cm。只传边长生成空框，只传图默认 3 cm，两项都不传则不显示 |
+| `showCredit` | 默认关闭。展开表单末尾的「PDF 选项」并勾选「在右下角注明所用工具」，或设为 `true`，即可在预览和 PDF 右下角显示「本依頼書は『電子押印指示書作成』を使用して作成しました。」 |
 
 字段太长、超出原版栏位或遇到内置字体缺字时会提示，不会静默截断或挤出第二页。
 

@@ -88,6 +88,7 @@ function setForm(data,sourceUrl='') {
     else if (key==='stampName') fields.stampName.value=displayStampName(v);
     else if (key==='impression') { for(const b of fields.impression) b.checked=b.value===v[key]; $('#clearKind').hidden=!v[key]; }
     else if (key==='showExample') { $('#showExample').checked=v[key]; $('#examplePosition').disabled=!v[key]; }
+    else if (key==='showCredit') $('#showCredit').checked=v[key];
     else fields[key].value=v[key];
   }
   fitNameInputs();
@@ -101,6 +102,7 @@ window.addEventListener('resize',fitNameInputs);
 function values() {
   const data=new FormData($('#form'));
   return normalize({...Object.fromEntries(data),...legacyDetails,stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:$('#examplePosition').value,
+    showCredit:$('#showCredit').checked,
     stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? (size.validity.valid && size.value ? size.value : 3) : ''});
 }
 function paint(ops, form) {

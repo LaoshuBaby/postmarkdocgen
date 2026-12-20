@@ -42,7 +42,7 @@ function imageData(url) {
 // Reflow the printed choices as well as the two names. Each bracketed name gets
 // the full cell width if it cannot stay with its label. Circle anchors travel
 // with their labels. Coordinates also drive the browser preview.
-function flexibleNames(f, ops, size=10.5) {
+function flexibleNames(f, ops, tableOffset, size=10.5) {
   const x0=211, right=532, top=180.02, oldEnd=236.78, leading=size*1.5;
   let x=x0, line=0;
   const entries=[];
@@ -81,9 +81,10 @@ function flexibleNames(f, ops, size=10.5) {
   const h=Math.max(oldEnd-top,(line+1)*leading+12), grow=h-(oldEnd-top);
   // With all three office-based stamps, a very long shared note prints three times.
   // Reserve room for the writing area before creating the template slices.
-  if(grow>279 && size>6.5) return flexibleNames(f,ops,size-0.5);
+  if(grow>279 && size>6.5) return flexibleNames(f,ops,tableOffset,size-0.5);
   const firstY=top+(h-line*leading)/2+size*0.34;
-  const lost=Math.max(0,grow-38); // use the unused foot margin before borrowing writing space
+  // When the credit is visible, the stamp and name rows share the 38 pt bottom margin.
+  const lost=Math.max(0,grow+(f.showCredit ? tableOffset : 0)-38);
   function slice(part,sy,sh,y,height=sh,x=0,w=595.32) { ops.push({type:'slice',part,sy,sh,x,w,y,h:height}); }
   slice(1,0,top,0);                                      // unchanged header and applicant fields
   slice(0,top+1,2,top,h);                                // extend the empty cell colours and ruled edges
@@ -121,7 +122,10 @@ export function layout(input) {
     const w = units * size;
     ops.push({ type:'text', text:value, x:x + (centered ? (box - w) / 2 : 0), y, size, w });
   }
-  const {grow,lost,reclaimed}=flexibleNames(f,ops);
+  const cm = 72 / 2.54, side = f.stampSizeCm * cm, tableTop = 124.58;
+  const stampY = Math.max(0.5 * cm, (tableTop - side) / 2);
+  const dy = Math.max(0, stampY + side + 4 - tableTop);
+  const {grow,lost,reclaimed}=flexibleNames(f,ops,dy);
   text(f.name, 212, 143, 318, 12, false, 'name');
   text(f.phone, 212, 170.4, 318, 12, false, 'phone');
   const ring = ([cx,cy,rx,ry]) => ops.push({type:'ellipse',cx,cy,rx,ry});
@@ -144,9 +148,7 @@ export function layout(input) {
   }
   if (f.diagram) { imageData(f.diagram); ops.push({type:'image',source:'diagram',x:65.5,y:nextY,w:464,h:759+grow-lost-nextY}); }
   if (f.stampSizeCm) {
-    const cm = 72 / 2.54, side = f.stampSizeCm * cm, tableTop = 124.58;
-    const x = 56.64, y = Math.max(0.5 * cm, (tableTop - side) / 2);
-    const dy = Math.max(0, y + side + 4 - tableTop);
+    const x = 56.64, y = stampY;
     if (dy) {
       for (const o of ops) { if (o.type === 'ellipse') o.cy += dy; else o.y += dy; }
     }
@@ -157,6 +159,11 @@ export function layout(input) {
       imageData(f.stampImage);
       ops.push({type:'image',source:'stampImage',x:x+2,y:y+2,w:side-4,h:side-4});
     }
+  }
+  if (f.showCredit) {
+    const credit='本依頼書は「電子押印指示書作成」を使用して作成しました。';
+    const size=7, w=width(credit)*size;
+    ops.push({type:'text',text:credit,x:538.68-w,y:819,size,w});
   }
   return ops;
 }

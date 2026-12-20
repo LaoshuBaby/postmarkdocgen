@@ -18,6 +18,8 @@ const strings = {
   openPdf:['PDF を開く','打开 PDF','Open PDF'], pdfAttachmentHint:['保存したPDFには、再編集用の入力データと画像が含まれます。','保存的 PDF 内含可恢复的表单数据和图片。','Saved PDFs include the form data and images for editing.'],
   dropPdf:['ここにPDFをドロップしても開けます。','也可以将 PDF 拖到这里打开。','You can also drop a PDF here to open it.'],
   pickPdf:['PDFを1つだけドロップしてください。','请一次拖入一个 PDF 文件。','Drop one PDF file at a time.'],
+  pdfOptions:['PDF のオプション','PDF 选项','PDF options'],
+  showCredit:['右下に作成ツール名を表示','在右下角注明所用工具','Show a credit for this tool at the bottom right'],
   pdfOpened:['PDFを読み込みました。作成時のバージョン：{0}','已恢复表单。生成时的版本：{0}','Form restored. Created with version: {0}'], unknownRevision:['不明','未知','unknown'],
   pdfInvalid:['PDFの編集データを読み取れません。','无法读取此 PDF 的表单编辑数据。','Could not read the editable data in this PDF.'],
   pdfMissing:['このPDFには編集データがありません。旧版や印刷し直したPDFは読み込めません。','此 PDF 没有可恢复的表单附件。旧版或重新打印的 PDF 无法直接恢复。','This PDF has no editable form attachment. Older or reprinted PDFs cannot be reopened for editing.'],
