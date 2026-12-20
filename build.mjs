@@ -30,7 +30,7 @@ await build({absWorkingDir:path('./'),entryPoints:['public/app.mjs'],outdir:out,
 let html=await readFile(path('public/index.html'),'utf8');
 html=html.replace('data-t="localPrivacy"','data-t="webPrivacy"').replace(text('ja','localPrivacy'),text('ja','webPrivacy'));
 await writeFile(path('dist/index.html'),html);
-for(const file of ['public/style.css',...['reflow-bands.pdf','form-jp.ttf','example-card.jpg','original.svg','OFL.txt','favicon.ico','favicon.png','apple-touch-icon.png','og-image.png'].map(f=>'assets/'+f)])
+for(const file of ['public/style.css',...['reflow-bands.pdf','form-jp.ttf','original.svg','OFL.txt','favicon.ico','favicon.png','apple-touch-icon.png','og-image.png'].map(f=>'assets/'+f)])
   await copyFile(path(file),path('dist/'+file.split('/').pop()));
 // The language switch and all prefilled forms share a single public page.
 await writeFile(path('dist/sitemap.xml'),`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>${site.href}</loc></url>\n</urlset>\n`);

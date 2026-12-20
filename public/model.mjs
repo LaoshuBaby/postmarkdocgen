@@ -1,4 +1,15 @@
 import {issue} from './i18n.mjs';
+// Change this amount when the minimum postage for a commemorative postmark changes.
+export const MIN_POSTAGE_YEN = 85;
+
+// The picker, print preview and PDF share a 32 × 36 pt stamp with perforated edges.
+const denomination=String(MIN_POSTAGE_YEN), textWidth=Math.min(26,denomination.length*11);
+export const exampleStamp = {
+  text:denomination, textWidth, textX:(32-textWidth)/2, baseline:27.5, size:25,
+  color:[128,193,65],
+  path:'M0 0'+'h1c0 1.3 2 1.3 2 0h1'.repeat(8)+'v1c-1.3 0 -1.3 2 0 2v1'.repeat(9)
+    +'h-1c0 -1.3 -2 -1.3 -2 0h-1'.repeat(8)+'v-1c1.3 0 1.3 -2 0 -2v-1'.repeat(9)+'Z'
+};
 export const officeStamps = ['風景印','普通日付印（和文）','普通日付印（欧文）'];
 export const stamps = [...officeStamps,'小型印','その他'];
 export const kinds = ['記念押印', '引受消印'];

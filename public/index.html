@@ -77,7 +77,9 @@
         <label for="examplePosition" id="positionLabel" data-t="examplePosition">記入例の押印位置</label>
         <div id="positionPicker">
           <button type="button" id="examplePosition" value="corner" aria-labelledby="positionLabel positionValue" aria-controls="positionPanel" aria-expanded="false"><span id="positionValue" data-t="corner">右下の角</span></button>
-          <div id="positionPanel" role="group" aria-labelledby="positionLabel" hidden></div>
+          <div id="positionPanel" role="group" aria-labelledby="positionLabel" hidden>
+            <svg class="example-stamp" aria-hidden="true" width="32" height="36" viewBox="0 0 32 36"><path/><text lengthAdjust="spacingAndGlyphs"></text></svg>
+          </div>
         </div>
         <label for="instructions" data-t="instructions">郵便局への指示</label><textarea id="instructions" name="instructions" rows="4" placeholder="例：切手の右下に押印してください。改行できます。"></textarea>
         <span class="label"><span data-t="diagram">押印位置の図</span> <small data-t="diagramHint">PNG / JPEG、3 MiB まで</small></span>

@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,examplePositions,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage,importedStampUrl} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,examplePositions,exampleStamp,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage,importedStampUrl} from './model.mjs';
 import {initialLocale,msg,text,issue,problem} from './i18n.mjs';
 import {layout,resolveForm,openPdf,savePdf,importScenic,currentCommit} from './operations.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
@@ -70,6 +70,12 @@ for (const value of kinds) {
 }
 $('#impressionGroup').oninput=()=>{ $('#clearKind').hidden=false; };
 const picker=$('#positionPicker'), position=$('#examplePosition'), panel=$('#positionPanel');
+const stampSvg=panel.querySelector('svg'), stampPaper=stampSvg.querySelector('path'), price=stampSvg.querySelector('text');
+stampPaper.setAttribute('d',exampleStamp.path);
+stampPaper.setAttribute('fill',`rgb(${exampleStamp.color})`);
+price.textContent=exampleStamp.text;
+price.setAttribute('x',exampleStamp.textX); price.setAttribute('y',exampleStamp.baseline);
+price.setAttribute('font-size',exampleStamp.size); price.setAttribute('textLength',exampleStamp.textWidth);
 const positionButtons=new Map();
 for(const [value,[x,y]] of Object.entries(examplePositions)) {
   const button=document.createElement('button'), arrow=document.createElement('span'), caption=document.createElement('span');
@@ -81,7 +87,7 @@ for(const [value,[x,y]] of Object.entries(examplePositions)) {
 function setPosition(value) {
   position.value=value;
   $('#positionValue').dataset.t=value; $('#positionValue').textContent=text(lang,value);
-  for(const button of panel.children) button.setAttribute('aria-pressed',String(button.value===value));
+  for(const button of positionButtons.values()) button.setAttribute('aria-pressed',String(button.value===value));
 }
 function togglePositions(open) {
   panel.hidden=!open; position.setAttribute('aria-expanded',String(open));
@@ -159,13 +165,13 @@ function paint(ops, form) {
       art.setAttribute('href','/original.svg'); art.setAttribute('width',595.32); art.setAttribute('height',841.92);
       band.append(art); frag.append(band); continue;
     }
-    const el=document.createElementNS(ns,o.type==='exampleCard'?'image':o.type);
+    const el=o.type==='exampleStamp'?stampSvg.cloneNode(true):document.createElementNS(ns,o.type);
     let attrs;
     if (o.type==='text') { el.textContent=o.text; attrs={x:o.x,y:o.y,'font-size':o.size,textLength:o.w,lengthAdjust:'spacingAndGlyphs'}; }
     if (o.type==='ellipse') attrs={cx:o.cx,cy:o.cy,rx:o.rx,ry:o.ry,fill:'none',stroke:'black','stroke-width':0.85};
-    if (o.type==='rect') attrs={x:o.x,y:o.y,width:o.w,height:o.h,fill:'none',stroke:'black','stroke-width':o.stroke};
+    if (o.type==='rect') attrs={x:o.x,y:o.y,width:o.w,height:o.h,fill:o.fill||'none',stroke:'black','stroke-width':o.stroke};
     if (o.type==='image') attrs={href:form[o.source],x:o.x,y:o.y,width:o.w,height:o.h,preserveAspectRatio:'xMidYMid meet'};
-    if (o.type==='exampleCard') attrs={href:'/example-card.jpg',x:o.x,y:o.y,width:o.w,height:o.h};
+    if (o.type==='exampleStamp') attrs={x:o.x,y:o.y};
     if (o.type==='path') attrs={d:o.d,transform:`translate(${o.x} ${o.y})`,stroke:'black','stroke-width':0.75,fill:'none'};
     for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,v);
     frag.append(el);

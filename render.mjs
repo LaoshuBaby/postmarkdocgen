@@ -1,6 +1,6 @@
 import {asset} from '#platform';
 import {advance,pdfTextWriter} from '#form-font';
-import { normalize, stamps, officeStamps, officeName, kinds, examplePositions, diagramLimit } from './public/model.mjs';
+import { normalize, stamps, officeStamps, officeName, kinds, examplePositions, exampleStamp, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
 
 // Each source page retains text from only one band (none/header/label/body),
@@ -99,9 +99,10 @@ function flexibleNames(f, ops, tableOffset, size=10.5) {
     const cx=217.6+dx*(dy===0?25.4:17.15), cy=[361,381.5,408.4][dy+1];
     const caption=(s,x,y,size)=>ops.push({type:'text',text:s,x,y:y+grow,size,w:width(s)*size});
     caption('（記入例）',62.42,336.29,11.04);
-    ops.push({type:'exampleCard',x:170.4,y:341.65+grow,w:94.65,h:112.65});
+    ops.push({type:'rect',x:171.5,y:342.55+grow,w:92.5,h:110.2,stroke:1,fill:'white'});
+    ops.push({type:'exampleStamp',x:201.6,y:363.5+grow});
     ops.push({type:'ellipse',cx,cy:cy+grow,rx:17.25,ry:17.62});
-    // Route the leader around the stamp rather than through the printed 85.
+    // Route the leader around the stamp rather than through the denomination.
     const curve=dy<0?'Q35 -22':f.examplePosition==='left'?'C-3 56 76 70':f.examplePosition==='bottom-left'?'C32 20 66 7':'Q20 -30';
     ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 ${curve} ${294-cx} ${375-cy}`});
     caption('押印してください。',298.97,378.65,10.56);
@@ -174,8 +175,8 @@ export function layout(input) {
 export async function renderPdf(input,editor) {
   const f = normalize(input);
   const ops = layout(f);
-  pdfAssets??=Promise.all([import('pdf-lib'),import('./editable-pdf.mjs'),asset('reflow-bands.pdf'),asset('example-card.jpg')]).catch(e=>{pdfAssets=undefined;throw e;});
-  const [{PDFDocument,rgb},{attachForm},reflowBands,exampleCard]=await pdfAssets;
+  pdfAssets??=Promise.all([import('pdf-lib'),import('./editable-pdf.mjs'),asset('reflow-bands.pdf')]).catch(e=>{pdfAssets=undefined;throw e;});
+  const [{PDFDocument,rgb,StandardFonts,pushGraphicsState,popGraphicsState,concatTransformationMatrix},{attachForm},reflowBands]=await pdfAssets;
   const black=rgb(0,0,0);
   const doc = await PDFDocument.load(reflowBands, {updateMetadata:false});
   const originals=doc.getPages(), source=originals[0], H=source.getHeight();
@@ -186,9 +187,18 @@ export async function renderPdf(input,editor) {
       const band=await doc.embedPage(originals[o.part],{left:o.x,right:o.x+o.w,bottom:H-o.sy-o.sh,top:H-o.sy});
       page.drawPage(band,{x:o.x,y:H-o.y-o.h,width:o.w,height:o.h});
     }
-    if (o.type === 'rect') page.drawRectangle({x:o.x,y:H-o.y-o.h,width:o.w,height:o.h,borderColor:black,borderWidth:o.stroke});
+    if (o.type === 'rect') page.drawRectangle({x:o.x,y:H-o.y-o.h,width:o.w,height:o.h,borderColor:black,borderWidth:o.stroke,color:o.fill==='white'?rgb(1,1,1):undefined});
     if (o.type === 'text') writeText(page,o,H-o.y,black);
-    if (o.type === 'exampleCard') page.drawImage(await doc.embedJpg(Uint8Array.from(exampleCard)),{x:o.x,y:H-o.y-o.h,width:o.w,height:o.h});
+    if (o.type === 'exampleStamp') {
+      const {path,color,text,textWidth,textX,baseline,size}=exampleStamp;
+      page.drawSvgPath(path,{x:o.x,y:H-o.y,color:rgb(...color.map(c=>c/255))});
+      const font=await doc.embedFont(StandardFonts.HelveticaBold);
+      // Match SVG textLength: keep the height and fit the digits horizontally.
+      const scaleX=textWidth/font.widthOfTextAtSize(text,size);
+      page.pushOperators(pushGraphicsState(),concatTransformationMatrix(scaleX,0,0,1,o.x+textX,H-o.y-baseline));
+      page.drawText(text,{x:0,y:0,font,size,color:black});
+      page.pushOperators(popGraphicsState());
+    }
     if (o.type === 'path') page.drawSvgPath(o.d,{x:o.x,y:H-o.y,borderColor:black,borderWidth:0.75});
     if (o.type === 'ellipse') page.drawEllipse({x:o.cx,y:H-o.cy,xScale:o.rx,yScale:o.ry,borderColor:black,borderWidth:0.85});
     if (o.type === 'image') {
