@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,examplePositions,exampleStamp,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage,importedStampUrl} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,requestsFirstDay,examplePositions,exampleStamp,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage,importedStampUrl} from './model.mjs';
 import {initialLocale,msg,text,issue,problem} from './i18n.mjs';
 import {layout,resolveForm,openPdf,savePdf,importScenic,currentCommit} from './operations.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
@@ -63,6 +63,14 @@ for (const value of stamps) {
   const caption=document.createElement('span'); caption.dataset.t=value;
   label.append(box,caption); $('#stampNames').append(label);
 }
+function updateFirstDay() {
+  const active=requestsFirstDay(new FormData($('#form')).getAll('stampNames'));
+  $('#firstDay').hidden=!active;
+  fields.issueName.disabled=!active;
+  fields.issueName.required=active;
+  fitNameInputs();
+}
+$('#stampNames').oninput=updateFirstDay;
 for (const value of kinds) {
   const box=document.createElement('input'), label=document.createElement('label'), caption=document.createElement('span');
   Object.assign(box,{type:'radio',name:'impression',value}); caption.dataset.t=value;
@@ -138,7 +146,7 @@ function setForm(data,sourceUrl='') {
     else if (key==='showCredit') $('#showCredit').checked=v[key];
     else fields[key].value=v[key];
   }
-  fitNameInputs();
+  updateFirstDay();
 }
 function fitNameInputs() {
   for(const el of document.querySelectorAll('.stamp-name:not(:disabled)')) {
@@ -185,7 +193,11 @@ function refresh() {
     catch(e) { if(id===revision) status(msg('previewFailed',problem(e)),true); }
   },90);
 }
-$('#form').addEventListener('input',e=>{if(e.target===fields.stampName){legacyDetails=null;fitNameInputs();} if (e.target.type!=='file') refresh();});
+$('#form').addEventListener('input',e=>{
+  if(e.target===fields.stampName) legacyDetails=null;
+  if(e.target.matches('.stamp-name')) fitNameInputs();
+  if(e.target.type!=='file') refresh();
+});
 enabled.oninput=()=>{ ++stampRevision; stampControls(); stampNotice(''); };
 $('#removeStamp').onclick=()=>{ ++stampRevision; stampImage=''; stampSourceUrl=''; $('#stampFile').value=''; stampNotice(''); stampControls(); refresh(); };
 $('#chooseStamp').onclick=()=>$('#stampFile').click();
@@ -304,7 +316,14 @@ $('#jsonFile').onchange=async e=>{
   catch(err){status(msg('importFailed',problem(err)),true);} finally{e.target.value='';}
 };
 $('#form').onsubmit=async e=>{
-  e.preventDefault(); const btn=$('#pdf'); btn.disabled=true; status('saving');
+  e.preventDefault();
+  if(fields.issueName.required && !fields.issueName.value.trim()) {
+    fields.issueName.setCustomValidity(text(lang,'issueRequired'));
+    fields.issueName.reportValidity();
+    fields.issueName.setCustomValidity('');
+    return;
+  }
+  const btn=$('#pdf'); btn.disabled=true; status('saving');
   try {
     const f=values(), editor={scenicUrl:$('#scenicUrl').value,imageUrl:$('#imageUrl').value,stampSourceUrl};
     if(!enabled.checked) editor.hiddenStamp={stampImage,stampSizeCm:size.validity.badInput?'':size.value};

@@ -11,7 +11,9 @@ export const exampleStamp = {
     +'h-1c0 -1.3 -2 -1.3 -2 0h-1'.repeat(8)+'v-1c1.3 0 1.3 -2 0 -2v-1'.repeat(9)+'Z'
 };
 export const officeStamps = ['風景印','普通日付印（和文）','普通日付印（欧文）'];
-export const stamps = [...officeStamps,'小型印','その他'];
+const firstDayStamps = ['手押し','押印機'];
+export const stamps = [...officeStamps,'小型印',...firstDayStamps,'その他'];
+export const requestsFirstDay = names => names.some(name=>firstDayStamps.includes(name));
 export const kinds = ['記念押印', '引受消印'];
 // Offsets from the stamp, in panel order. Older forms use "corner" for bottom right.
 export const examplePositions = {
@@ -19,7 +21,7 @@ export const examplePositions = {
   left:[-1,0],                      right:[1,0],
   'bottom-left':[-1,1], below:[0,1], corner:[1,1]
 };
-export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition','showCredit'];
+export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'issueName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition','showCredit'];
 export const inputKeys = [...keys,'smallName','otherName']; // legacy JSON, URL and CLI inputs
 export const sourceKeys = [...inputKeys,'scenicUrl'];
 export const webImage=v=>typeof v==='string' && /^https?:\/\//i.test(v);
@@ -36,12 +38,13 @@ export function officeName(value) {
 }
 export function displayStampName(f) {
   if (f.stampName) return f.stampName;
-  const names=f.stampNames.filter(s=>!officeStamps.includes(s)).map(s=>s==='小型印'?f.smallName:f.otherName);
+  const names=f.stampNames.filter(s=>s==='小型印' || s==='その他').map(s=>s==='小型印'?f.smallName:f.otherName);
   return [...new Set((names.some(Boolean)?names:[f.smallName,f.otherName]).filter(Boolean))].join('／');
 }
 export function pdfFilename(f) {
   const clean=s=>s.replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,'_').trim().replace(/[. ]+$/u,'');
-  const parts=[officeName(f.postOffice),displayStampName(f)].map(clean).filter(Boolean);
+  const title=requestsFirstDay(f.stampNames) && f.issueName ? f.issueName : displayStampName(f);
+  const parts=[officeName(f.postOffice),title].map(clean).filter(Boolean);
   const build=()=>['押印指示書',...parts].join('-')+'.pdf';
   const full=build(), encoder=new TextEncoder(), bytes=s=>encoder.encode(s).length;
   if(bytes(full)<=240) return full;
@@ -91,7 +94,7 @@ export function normalize(source = {}) {
       if (v && !/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(v)) throw issue('dataUrl',key);
     } else {
       v = v.replace(/\r\n?/g, '\n').replace(/\t/g, '    ').normalize('NFC');
-      if (key === 'stampName' || key === 'smallName' || key === 'otherName') v=v.replace(/\n/g,' ').trim();
+      if (key === 'stampName' || key === 'issueName' || key === 'smallName' || key === 'otherName') v=v.replace(/\n/g,' ').trim();
       if (key !== 'instructions' && v.includes('\n')) throw issue('oneLine',key);
       if (/[\u0000-\u0009\u000b-\u001f\u007f]/.test(v)) throw issue('control',key);
       if (v.length > (key === 'instructions' ? 5000 : 256)) throw issue('length',key);

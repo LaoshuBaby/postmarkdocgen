@@ -1,6 +1,6 @@
 import {asset} from '#platform';
 import {advance,pdfTextWriter} from '#form-font';
-import { normalize, stamps, officeStamps, officeName, kinds, examplePositions, exampleStamp, diagramLimit } from './public/model.mjs';
+import { normalize, stamps, officeStamps, officeName, kinds, requestsFirstDay, examplePositions, exampleStamp, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
 
 // Each source page retains text from only one band (none/header/label/body),
@@ -74,10 +74,12 @@ function flexibleNames(f, ops, tableOffset, size=10.5) {
     if(stamp==='小型印') name(f.stampName || f.smallName);
     if(stamp==='その他') name(f.stampName || f.otherName);
   }
-  // Keep the destination visible even on sheets that request only a pictorial postmark.
-  if(office && !f.stampNames.some(s=>officeStamps.includes(s))) {
-    newline(); for(const [i,s] of wrap(`取扱局：${office}`,size,right-x0).entries()) { if(i) newline(); run(s); }
+  function detail(label,value) {
+    if(!value) return;
+    for(const s of wrap(`${label}：${value}`,size,right-x0)) { newline(); run(s); }
   }
+  if(requestsFirstDay(f.stampNames)) detail('切手名',f.issueName);
+  if(!f.stampNames.some(s=>officeStamps.includes(s))) detail('取扱局',office);
   const h=Math.max(oldEnd-top,(line+1)*leading+12), grow=h-(oldEnd-top);
   // With all three office-based stamps, a very long shared note prints three times.
   // Reserve room for the writing area before creating the template slices.
@@ -174,6 +176,7 @@ export function layout(input) {
 
 export async function renderPdf(input,editor) {
   const f = normalize(input);
+  if(requestsFirstDay(f.stampNames) && !f.issueName) throw issue('issueRequired');
   const ops = layout(f);
   pdfAssets??=Promise.all([import('pdf-lib'),import('./editable-pdf.mjs'),asset('reflow-bands.pdf')]).catch(e=>{pdfAssets=undefined;throw e;});
   const [{PDFDocument,rgb,StandardFonts,pushGraphicsState,popGraphicsState,concatTransformationMatrix},{attachForm},reflowBands]=await pdfAssets;

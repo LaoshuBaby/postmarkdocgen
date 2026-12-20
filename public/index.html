@@ -66,8 +66,13 @@
       <fieldset><legend data-t="postmark">02 · 日付印</legend>
         <span class="label" id="stampsLabel"><span data-t="names">日付印の名称</span> <small data-t="multi">複数選択可。選んだ項目に丸が付きます。</small></span>
         <div id="stampNames" class="options" role="group" aria-labelledby="stampsLabel"></div>
+        <div id="firstDay" hidden>
+          <label for="issueName"><span data-t="issueName">切手名</span> <small data-t="required">必須</small></label>
+          <textarea class="stamp-name" id="issueName" name="issueName" rows="1" aria-describedby="firstDayHint" disabled></textarea>
+          <small id="firstDayHint" data-t="firstDayHint">初日印の郵頼には切手代分の普通為替または定額小為替を同封してください（シート売りは必要シート数分）。現金・発行済み切手は使えません。</small>
+        </div>
         <label for="postOffice"><span data-t="postOffice">郵便局名</span> <small data-t="officeHint">「郵便局」は省略できます</small></label><input id="postOffice" name="postOffice" type="text">
-        <label for="stampName"><span data-t="stampName">印名</span> <small data-t="stampNameHint">任意。空欄のままPDFを保存できます</small></label><textarea class="stamp-name" id="stampName" name="stampName" rows="1"></textarea>
+        <label for="stampName"><span data-t="stampName">印名</span> <small data-t="stampNameHint">小型印・その他用（任意）</small></label><textarea class="stamp-name" id="stampName" name="stampName" rows="1"></textarea>
         <span class="label" id="impressionLabel" data-t="impression">押印の種類</span>
         <div class="options" id="impressionGroup" role="radiogroup" aria-labelledby="impressionLabel"></div>
         <button type="button" class="link" id="clearKind" data-t="clearKind" hidden>選択を解除</button>

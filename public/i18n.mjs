@@ -55,8 +55,16 @@ const strings = {
   applicant:['01 · 申込者','01 · 申请人','01 · Applicant'], name:['お申込者氏名','申请人姓名','Applicant name'], phone:['日中連絡可能な電話番号','日间联系电话','Daytime phone number'],
   postmark:['02 · 日付印','02 · 日戳','02 · Postmark'], names:['日付印の名称','日戳名称','Postmark type'], multi:['複数選択可。選んだ項目に丸が付きます。','可多选，选中项会画圈。','Select one or more to circle on the form.'],
   '風景印':['風景印','风景戳','Scenic postmark'], '小型印':['小型印','小型纪念戳','Special pictorial postmark'],
+  '手押し':['初日印（手押し）','首日戳（手盖）','First-day postmark (hand)'], '押印機':['初日印（押印機）','首日戳（机盖）','First-day postmark (machine)'],
+  issueName:['切手名','邮票名称','Stamp issue name'], required:['必須','必填','Required'],
+  issueRequired:['初日印を申し込む切手の名称を入力してください。','请填写申请首日戳的邮票名称。','Enter the stamp issue name for the first-day postmark.'],
+  firstDayHint:[
+    '初日印の郵頼には切手代分の普通為替または定額小為替を同封してください（シート売りは必要シート数分）。現金・発行済み切手は使えません。',
+    '邮赖首日戳请随信附上票款等额的「普通為替」或「定額小為替」，整版销售按所需版数计。勿夹现金，不接受自备邮票求盖。',
+    'For first-day postmarks by mail, enclose a postal money order (普通為替 or 定額小為替) for the stamps. For sheet-only issues, pay for all sheets needed. Do not send cash. Previously issued stamps cannot be postmarked.'
+  ],
   postOffice:['郵便局名','邮局名称','Post office name'], officeHint:['「郵便局」は省略できます','可省略「郵便局」后缀','The suffix 郵便局 is optional'],
-  stampName:['印名','戳名','Postmark name'], stampNameHint:['任意。空欄のままPDFを保存できます','选填，留空也可以导出 PDF','Optional; you can save a PDF with this blank'],
+  stampName:['印名','戳名','Postmark name'], stampNameHint:['小型印・その他用（任意）','小型纪念戳及其他戳选填','Optional for special pictorial and other postmarks'],
   '普通日付印（和文）':['普通日付印（和文）','普通日戳（和文）','Standard date stamp (Japanese)'],
   '普通日付印（欧文）':['普通日付印（欧文）','普通日戳（欧文）','Standard date stamp (Roman letters)'], 'その他':['その他','其他','Other'],
   parentheses:['括弧内の名称','括号内名称','Name in parentheses'], impression:['押印の種類','盖戳方式','Purpose'], blank:['— 空欄 —','— 留空 —','— Leave blank —'],

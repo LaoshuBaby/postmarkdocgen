@@ -5,6 +5,7 @@ main{display:grid;grid-template-columns:minmax(310px,370px) minmax(0,1fr);max-wi
 @media(min-width:800px){.controls{position:sticky;top:0;max-height:100vh;overflow-y:auto}}@media(max-width:799px){main{display:block}.controls{padding:20px}.viewer{padding:16px 10px 24px}.mast{min-height:52px}}
 .mast{gap:10px;flex-wrap:wrap}#language{display:inline-flex;gap:2px;margin-inline-start:auto;border:1px solid #86998f;border-radius:6px;padding:2px}#language button{border:0;padding:5px 10px;border-radius:3px;background:transparent;color:white;font-size:14px;white-space:nowrap}#language button:hover{background:#40594e}#language button[aria-pressed=true]{background:#fff;color:#263b34}#language button:focus-visible{outline:2px solid #f0d1ad;outline-offset:0}
 textarea.stamp-name{display:block;min-height:0;resize:none;overflow:hidden;overflow-wrap:anywhere}
+#firstDay label small{color:var(--accent);font-weight:600}#firstDayHint{display:block;margin:5px 0 0;font-size:12px;line-height:1.6}
 #impressionGroup input[type=radio]{width:auto;margin:0;padding:0;accent-color:#38574a}
 .post-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
 .post-links a{display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 6px;min-height:40px;border:1px solid #adbaaf;border-radius:5px;background:white;color:var(--ink);font-size:14px;font-weight:600;text-align:center;text-decoration:none}

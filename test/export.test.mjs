@@ -48,7 +48,7 @@ test('official postmark names reflow at normal type size, without losing text or
   for(const n of [64,128,256].map(generatedName)) {
     const ops=layout({smallName:n,otherName:n,stampNames:['小型印','その他'],impression:'記念押印',instructions:'備考',stampSizeCm:4.5,showExample:false});
     const runs=ops.filter(o=>o.type==='text' && o.text!=='備考');
-    assert.equal(runs.map(o=>o.text).join(''),`風景印・普通日付印（和文）・普通日付印（欧文）・小型印（${n}）・その他（${n}）`);
+    assert.equal(runs.map(o=>o.text).join(''),`風景印・普通日付印（和文）・普通日付印（欧文）・小型印（${n}）・手押し・押印機・その他（${n}）`);
     assert.ok(runs.every(o=>o.size===10.5 && o.x>=211 && o.x+o.w<=532.001));
     const rings=ops.filter(o=>o.type==='ellipse'); assert.equal(rings.length,3);
     assert.ok(runs.at(-1).y < rings.at(-1).cy && ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
@@ -69,13 +69,13 @@ test('default filenames omit missing components, keep Unicode, and fit filesyste
   assert.ok(Buffer.byteLength(file(long))<=240);
   assert.notEqual(file(long),file({...long,stampName:long.stampName+'夏'}));
 });
-const plainChoices='風景印・普通日付印（和文）・普通日付印（欧文）・小型印・その他';
+const plainChoices='風景印・普通日付印（和文）・普通日付印（欧文）・小型印・手押し・押印機・その他';
 test('scenic postmarks use the optional post office without duplicating its suffix',()=>{
   for(const postOffice of ['見本','見本郵便局']) assert.equal(printedText({stampNames:['風景印'],postOffice}),plainChoices.replace('風景印','風景印（見本郵便局）'));
   assert.equal(printedText({stampNames:['風景印'],postOffice:'　'}),plainChoices);
   assert.equal(printedText({stampNames:['小型印'],postOffice:'見本'}),plainChoices+'取扱局：見本郵便局');
 });
-test('all five labels stay on the sheet; only selected labels are circled and annotated',()=>{
+test('all seven labels stay on the sheet; only selected labels are circled and annotated',()=>{
   assert.equal(printedText({smallName:'以前の入力'}),plainChoices);
   assert.equal(layout({showExample:false}).filter(o=>o.type==='ellipse').length,0);
   const f={stampNames:['その他','小型印'],smallName:'　 ',otherName:'見本',showExample:false};
@@ -91,10 +91,26 @@ test('all five labels stay on the sheet; only selected labels are circled and an
 test('both standard date stamps follow the scenic stamp and share its office annotation',()=>{
   const scenic='風景印', jp='普通日付印（和文）', roman='普通日付印（欧文）';
   const stampNames=['その他',roman,'小型印',jp,scenic];
-  assert.equal(printedText({stampNames,postOffice:'見本'}),`${scenic}（見本郵便局）・${jp}（見本郵便局）・${roman}（見本郵便局）・小型印・その他`);
+  assert.equal(printedText({stampNames,postOffice:'見本'}),`${scenic}（見本郵便局）・${jp}（見本郵便局）・${roman}（見本郵便局）・小型印・手押し・押印機・その他`);
   assert.equal(printedText({stampNames:[roman]}),plainChoices);
   const ops=layout({stampNames,postOffice:'浜'.repeat(256),smallName:'山'.repeat(256),otherName:'森'.repeat(256),stampSizeCm:4.5});
   assert.ok(ops.filter(o=>o.type==='slice').every(o=>o.h>0 && o.y+o.h<842));
+});
+
+test('first-day postmarks require a separate stamp issue only on export and restore it for editing',async()=>{
+  const issueName='春のグリーティング', stampName='切手展';
+  for(const method of ['手押し','押印機']) {
+    const draft={stampNames:[method],stampName,issueName:'　 '};
+    assert.equal(printedText(draft),plainChoices);
+    await assert.rejects(renderPdf(draft),e=>e.notice?.key==='issueRequired');
+    const form={...draft,issueName,postOffice:'東京中央'};
+    assert.equal(printedText(form),plainChoices+'切手名：'+issueName+'取扱局：東京中央郵便局');
+    assert.equal(pdfFilename(normalize(form)),'押印指示書-東京中央郵便局-'+issueName+'.pdf');
+    assert.deepEqual((await readFormPdf(await renderPdf(form))).form,normalize(form));
+  }
+  assert.equal(printedText({stampNames:['小型印','手押し','押印機'],stampName,issueName}),
+    plainChoices.replace('小型印','小型印（切手展）')+'切手名：'+issueName);
+  assert.equal(printedText({stampNames:['小型印'],issueName}),plainChoices);
 });
 
 test('pictorial and other postmarks export with optional names and retain selections for editing',async()=>{
