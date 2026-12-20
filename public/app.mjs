@@ -1,4 +1,4 @@
-import {normalize,fromQuery,stamps,kinds,keys,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage,importedStampUrl} from './model.mjs';
+import {normalize,fromQuery,stamps,kinds,keys,examplePositions,displayStampName,pdfFilename,diagramLimit,bodyLimit,pdfLimit,webImage,importedStampUrl} from './model.mjs';
 import {initialLocale,msg,text,issue,problem} from './i18n.mjs';
 import {layout,resolveForm,openPdf,savePdf,importScenic,currentCommit} from './operations.mjs';
 const $ = s => document.querySelector(s), fields = $('#form').elements;
@@ -69,7 +69,47 @@ for (const value of kinds) {
   label.append(box,caption); $('#impressionGroup').append(label);
 }
 $('#impressionGroup').oninput=()=>{ $('#clearKind').hidden=false; };
-$('#showExample').oninput=()=>{ $('#examplePosition').disabled=!$('#showExample').checked; };
+const picker=$('#positionPicker'), position=$('#examplePosition'), panel=$('#positionPanel');
+const positionButtons=new Map();
+for(const [value,[x,y]] of Object.entries(examplePositions)) {
+  const button=document.createElement('button'), arrow=document.createElement('span'), caption=document.createElement('span');
+  button.type='button'; button.value=value; caption.dataset.t=value;
+  arrow.setAttribute('aria-hidden','true'); arrow.textContent=['↖↑↗','← →','↙↓↘'][y+1][x+1]+'\uFE0E';
+  button.append(arrow,caption); panel.append(button); positionButtons.set(`${x},${y}`,button);
+  button.onclick=()=>{ setPosition(value); togglePositions(false); position.focus(); refresh(); };
+}
+function setPosition(value) {
+  position.value=value;
+  $('#positionValue').dataset.t=value; $('#positionValue').textContent=text(lang,value);
+  for(const button of panel.children) button.setAttribute('aria-pressed',String(button.value===value));
+}
+function togglePositions(open) {
+  panel.hidden=!open; position.setAttribute('aria-expanded',String(open));
+  if(open) {
+    panel.scrollIntoView({block:'nearest'});
+    panel.querySelector('[aria-pressed="true"]').focus({preventScroll:true});
+  }
+}
+setPosition(position.value);
+position.onclick=()=>togglePositions(panel.hidden);
+picker.onkeydown=e=>{
+  if(e.key==='Escape' && !panel.hidden) { togglePositions(false); position.focus(); return; }
+  const step={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(!step) return;
+  e.preventDefault();
+  if(panel.hidden) return togglePositions(true);
+  const [x,y]=examplePositions[e.target.value], [dx,dy]=step;
+  // Skip the stamp in the centre when moving across the middle row or column.
+  const next=x+dx===0 && y+dy===0 ? [dx,dy] : [x+dx,y+dy];
+  positionButtons.get(next.join(','))?.focus();
+};
+for(const event of ['click','focusin']) document.addEventListener(event,e=>{
+  if(!panel.hidden && !picker.contains(e.target)) togglePositions(false);
+});
+function showExample(show) {
+  $('#showExample').checked=show; position.disabled=!show; togglePositions(false);
+}
+$('#showExample').oninput=e=>showExample(e.target.checked);
 $('#clearKind').onclick=()=>{ for(const b of fields.impression) b.checked=false; $('#clearKind').hidden=true; fields.impression[0].focus(); refresh(); };
 applyLanguage();
 const status=(notice,error=false)=>announce('#status',notice,error);
@@ -87,7 +127,8 @@ function setForm(data,sourceUrl='') {
     else if (key==='stampNames') for (const box of fields.stampNames) box.checked=v[key].includes(box.value);
     else if (key==='stampName') fields.stampName.value=displayStampName(v);
     else if (key==='impression') { for(const b of fields.impression) b.checked=b.value===v[key]; $('#clearKind').hidden=!v[key]; }
-    else if (key==='showExample') { $('#showExample').checked=v[key]; $('#examplePosition').disabled=!v[key]; }
+    else if (key==='showExample') showExample(v[key]);
+    else if (key==='examplePosition') setPosition(v[key]);
     else if (key==='showCredit') $('#showCredit').checked=v[key];
     else fields[key].value=v[key];
   }
@@ -101,7 +142,7 @@ function fitNameInputs() {
 window.addEventListener('resize',fitNameInputs);
 function values() {
   const data=new FormData($('#form'));
-  return normalize({...Object.fromEntries(data),...legacyDetails,stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:$('#examplePosition').value,
+  return normalize({...Object.fromEntries(data),...legacyDetails,stampNames:data.getAll('stampNames'),diagram,showExample:$('#showExample').checked,examplePosition:position.value,
     showCredit:$('#showCredit').checked,
     stampImage:enabled.checked ? stampImage : '',stampSizeCm:enabled.checked ? (size.validity.valid && size.value ? size.value : 3) : ''});
 }

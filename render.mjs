@@ -1,6 +1,6 @@
 import {asset} from '#platform';
 import {advance,pdfTextWriter} from '#form-font';
-import { normalize, stamps, officeStamps, officeName, kinds, diagramLimit } from './public/model.mjs';
+import { normalize, stamps, officeStamps, officeName, kinds, examplePositions, diagramLimit } from './public/model.mjs';
 import {issue,msg} from './public/i18n.mjs';
 
 // Each source page retains text from only one band (none/header/label/body),
@@ -94,12 +94,15 @@ function flexibleNames(f, ops, tableOffset, size=10.5) {
   if (f.showExample) {
     slice(0,463,2,exampleTop+grow,470.95-exampleTop);
     slice(0,470.95,0.48,470.95+grow);
-    const [cx,cy]=({corner:[234.75,408.4],right:[243.0,381.5],below:[217.6,408.4],'bottom-left':[200.45,408.4]})[f.examplePosition];
+    const [dx,dy]=examplePositions[f.examplePosition];
+    // The stamp sits high on the card. Keep the upper circles inside its border.
+    const cx=217.6+dx*(dy===0?25.4:17.15), cy=[361,381.5,408.4][dy+1];
     const caption=(s,x,y,size)=>ops.push({type:'text',text:s,x,y:y+grow,size,w:width(s)*size});
     caption('（記入例）',62.42,336.29,11.04);
     ops.push({type:'exampleCard',x:170.4,y:341.65+grow,w:94.65,h:112.65});
     ops.push({type:'ellipse',cx,cy:cy+grow,rx:17.25,ry:17.62});
-    const curve=f.examplePosition==='bottom-left'?'C32 20 66 7':'Q20 -30';
+    // Route the leader around the stamp rather than through the printed 85.
+    const curve=dy<0?'Q35 -22':f.examplePosition==='left'?'C-3 56 76 70':f.examplePosition==='bottom-left'?'C32 20 66 7':'Q20 -30';
     ops.push({type:'path',x:cx+3,y:cy+grow,d:`M0 0 ${curve} ${294-cx} ${375-cy}`});
     caption('押印してください。',298.97,378.65,10.56);
   }

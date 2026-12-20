@@ -51,7 +51,7 @@ node cli.mjs --stampImage "戳样.png" --stampSizeCm 4.5 --output "带戳样.pdf
 | `postOffice` | 常驻邮局名。风景戳、和文及欧文普通日戳在所选项旁注明邮局；只求小型印或其他戳时，另列「取扱局」。可省略「郵便局」后缀 |
 | `impression` | `記念押印` 或 `引受消印`，留空则不圈选 |
 | `scenicUrl` | 日本邮政风景印详情页 URL。网页预填、JSON、`/api/pdf` 和 CLI 均可用。自动读取邮局、戳样、勾选「風景印」，保留姓名、电话和押印种类。另传的非空 `postOffice`、`stampImage` 优先 |
-| `showExample` / `examplePosition` | 第 03 节的填写示例。默认开启、右下角（`corner`）；可选左下角（`bottom-left`）、正右方（`right`）或正下方（`below`）。`showExample: false` 隐藏整栏并腾出书写空间 |
+| `showExample` / `examplePosition` | 第 03 节默认显示填写示例。点开「示例盖戳位置」，在邮票周围选择左上角（`top-left`）、正上方（`above`）、右上角（`top-right`）、正左方（`left`）、正右方（`right`）、左下角（`bottom-left`）、正下方（`below`）或右下角（`corner`，默认）。`showExample: false` 隐藏整栏并腾出书写空间 |
 | `instructions` | 底部大栏的自由说明；支持换行并自动折行 |
 | `diagram` | `data:image/png;base64,…` 或 `data:image/jpeg;base64,…`，最多 3 MiB，PNG 最多 1600 万像素。图片保持比例，置于说明下方；无说明时独占底栏 |
 | `stampImage` | 左上角戳样。可传公网 HTTP(S) PNG/JPEG 图片直链、`data:image/png;base64,…` / `data:image/jpeg;base64,…`，或 PNG/JPEG 的纯 Base64。最多 3 MiB，CLI 还接受本地文件路径 |

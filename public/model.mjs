@@ -2,6 +2,12 @@ import {issue} from './i18n.mjs';
 export const officeStamps = ['風景印','普通日付印（和文）','普通日付印（欧文）'];
 export const stamps = [...officeStamps,'小型印','その他'];
 export const kinds = ['記念押印', '引受消印'];
+// Offsets from the stamp, in panel order. Older forms use "corner" for bottom right.
+export const examplePositions = {
+  'top-left':[-1,-1], above:[0,-1], 'top-right':[1,-1],
+  left:[-1,0],                      right:[1,0],
+  'bottom-left':[-1,1], below:[0,1], corner:[1,1]
+};
 export const keys = ['name', 'phone', 'stampNames', 'postOffice', 'stampName', 'impression', 'instructions', 'diagram', 'stampImage', 'stampSizeCm','showExample','examplePosition','showCredit'];
 export const inputKeys = [...keys,'smallName','otherName']; // legacy JSON, URL and CLI inputs
 export const sourceKeys = [...inputKeys,'scenicUrl'];
@@ -52,8 +58,9 @@ export function normalize(source = {}) {
       form[key]=v==='' ? key==='showExample' : v===true || v==='true'; continue;
     }
     if(key==='examplePosition') {
-      if(!['','corner','bottom-left','right','below'].includes(v)) throw issue('enum',key,'corner / bottom-left / right / below');
-      form[key]=v || 'corner'; continue;
+      if(v==='') v='corner';
+      if(typeof v!=='string' || !Object.hasOwn(examplePositions,v)) throw issue('enum',key,Object.keys(examplePositions).join(' / '));
+      form[key]=v; continue;
     }
     if (key === 'stampNames') {
       v = Array.isArray(v) ? v : [v];

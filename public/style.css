@@ -16,3 +16,14 @@ textarea.stamp-name{display:block;min-height:0;resize:none;overflow:hidden;overf
 .form-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.form-actions button[type=button]{font-size:14px;padding:8px 6px}.form-actions .primary{grid-column:1/-1;min-height:44px;font-size:16px}
 #openPdf.drag-over{background:#e0e9dd;border-color:#375348;outline:2px dashed #375348;outline-offset:2px}
 .pdf-options{margin-bottom:14px}.pdf-options summary{cursor:pointer;color:#375348;font-size:13px;font-weight:600}
+#positionPicker{position:relative}
+#examplePosition{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px 12px 6px 9px;font-weight:400;border-color:#b7c0b7}
+#examplePosition:disabled{cursor:default}
+#examplePosition::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#examplePosition[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#positionPanel:not([hidden]){position:absolute;top:calc(100% + 5px);inset-inline:0;z-index:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px;border:1px solid #adbaaf;border-radius:8px;background:#fff;box-shadow:0 5px 16px #263b3426;scroll-margin-block:10px}
+/* Crop the same 85-yen stamp used in the printed example. */
+#positionPanel::before{content:"";grid-area:2/2;place-self:center;width:50px;height:56px;background:url(/example-card.jpg) -40px -27px/132px auto no-repeat}
+#positionPanel button{display:grid;place-content:center;gap:3px;min-height:56px;padding:4px 1px;border-color:var(--rule);color:#375348;font-size:13px;line-height:1.2}
+#positionPanel button [aria-hidden]{font:20px/1 system-ui,sans-serif}
+#positionPanel button[aria-pressed=true]{color:white;background:#375348;border-color:#375348}
